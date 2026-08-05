@@ -4,6 +4,12 @@
 var $=function(s,c){return (c||document).querySelector(s)};
 var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
 
+/* Lead notifications: create a free form at https://formspree.io connected
+   to info.thedigitalkaizen@gmail.com, then paste its endpoint below —
+   it's the only edit needed to make all three forms on the site deliver
+   leads to that inbox. */
+var FORMSPREE_ENDPOINT='https://formspree.io/f/YOUR_FORM_ID';
+
 /* ---------- THEME ---------- */
 var root=document.documentElement;
 try{var saved=localStorage.getItem('dk-theme');if(saved)root.setAttribute('data-theme',saved);}catch(e){}
@@ -169,13 +175,53 @@ if(modal)modal.addEventListener('click',function(e){if(e.target===modal)hideModa
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){hideModal();cwToggle(false);setDrawer(false);}});
 
 /* ---------- FORMS ---------- */
-$$('form[data-ok]').forEach(function(f){f.addEventListener('submit',function(e){
-  e.preventDefault();
-  var ok=$('#'+f.getAttribute('data-ok'));
-  if(ok){ok.classList.add('show');ok.scrollIntoView&&0;}
-  f.reset();
-  if(f.closest('.modal'))setTimeout(hideModal,1400);
-});});
+$$('form[data-ok]').forEach(function(f){
+  var okId=f.getAttribute('data-ok');
+  var ok=$('#'+okId);
+  var err=$('#'+okId.replace(/Ok$/,'Err'));
+  var btn=f.querySelector('button[type="submit"]');
+  var btnHtml=btn?btn.innerHTML:'';
+
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(err)err.classList.remove('show');
+
+    /* honeypot: bots fill every field, humans never see this one */
+    var hp=f.querySelector('[name="_gotcha"]');
+    if(hp&&hp.value){
+      if(ok)ok.classList.add('show');
+      f.reset();
+      if(f.closest('.modal'))setTimeout(hideModal,1400);
+      return;
+    }
+
+    if(!FORMSPREE_ENDPOINT||FORMSPREE_ENDPOINT.indexOf('YOUR_FORM_ID')>-1){
+      console.warn('[forms] FORMSPREE_ENDPOINT is not configured in js/site.js — submission not sent.');
+      if(ok)ok.classList.add('show');
+      f.reset();
+      if(f.closest('.modal'))setTimeout(hideModal,1400);
+      return;
+    }
+
+    var data=new FormData(f);
+    data.set('_subject','New lead — '+(f.getAttribute('data-source')||'The Digital Kaizen website'));
+
+    if(btn){btn.disabled=true;btn.innerHTML='Sending…';}
+    fetch(FORMSPREE_ENDPOINT,{method:'POST',body:data,headers:{'Accept':'application/json'}})
+      .then(function(res){
+        if(!res.ok)throw new Error('Request failed');
+        if(ok)ok.classList.add('show');
+        f.reset();
+        if(f.closest('.modal'))setTimeout(hideModal,1400);
+      })
+      .catch(function(){
+        if(err)err.classList.add('show');
+      })
+      .finally(function(){
+        if(btn){btn.disabled=false;btn.innerHTML=btnHtml;}
+      });
+  });
+});
 
 /* ---------- YEAR ---------- */
 $$('.yr').forEach(function(y){y.textContent=new Date().getFullYear()});

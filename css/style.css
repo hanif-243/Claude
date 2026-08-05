@@ -4,6 +4,7 @@
   --navy:#0A1129; --navy-2:#0E1838;
   --royal:#2F6BFF; --royal-deep:#1E4FD6; --royal-soft:#5E8BFF;
   --emerald:#10B981; --emerald-deep:#0E9A6E;
+  --danger:#EF4444; --danger-deep:#DC2626;
   --violet:#7C5CFF;
   --gold:#E8C07A;
   --grad:linear-gradient(120deg,#2F6BFF 0%,#7C5CFF 100%);
@@ -343,6 +344,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .form-note svg{width:15px;height:15px;color:var(--emerald);flex:none}
 .form-ok{display:none;padding:16px;border-radius:12px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--emerald-deep);font-size:14.5px;font-weight:600;margin-bottom:20px}
 .form-ok.show{display:block;animation:fadePage .4s}
+.form-error{display:none;padding:16px;border-radius:12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--danger-deep);font-size:14.5px;font-weight:600;margin-bottom:20px}
+.form-error.show{display:block;animation:fadePage .4s}
+.fld-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+form[data-ok] button[type="submit"][disabled]{opacity:.7;cursor:not-allowed}
 .contact-info{display:flex;flex-direction:column;gap:14px}
 .ci-card{padding:22px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
 .ci-card .ci-ic{width:46px;height:46px;border-radius:12px;background:var(--chip);display:grid;place-items:center;flex:none;color:var(--royal)}
