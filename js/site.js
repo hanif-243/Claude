@@ -67,7 +67,7 @@ function fmt(n,dec){return dec?n.toFixed(dec):Math.round(n).toLocaleString('en-I
 function animateCount(el){
   if(el.dataset.done)return;el.dataset.done='1';
   var target=parseFloat(el.dataset.target),dec=parseInt(el.dataset.dec||'0',10),pre=el.dataset.pre||'',suf=el.dataset.suf||'',dur=1500,t0=null;
-  function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);el.firstChild.nodeValue=pre+fmt(target*e,dec);if(p<1)requestAnimationFrame(step);else el.firstChild.nodeValue=pre+fmt(target,dec);}
+  function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);el.firstChild.nodeValue=pre+fmt(target*e,dec)+suf;if(p<1)requestAnimationFrame(step);else el.firstChild.nodeValue=pre+fmt(target,dec)+suf;}
   if(!el.firstChild)el.appendChild(document.createTextNode(''));
   requestAnimationFrame(step);
 }
