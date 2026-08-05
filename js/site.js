@@ -8,7 +8,7 @@ var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelect
    to info.thedigitalkaizen@gmail.com, then paste its endpoint below —
    it's the only edit needed to make all three forms on the site deliver
    leads to that inbox. */
-var FORMSPREE_ENDPOINT='https://formspree.io/f/YOUR_FORM_ID';
+var FORMSPREE_ENDPOINT='https://formspree.io/f/xdenonkq';
 
 /* ---------- THEME ---------- */
 var root=document.documentElement;
