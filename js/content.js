@@ -30,7 +30,7 @@ var hs=document.getElementById('homeSvc');
 if(hs)hs.innerHTML=services.slice(0,6).map(svcCard).join('');
 
 /* marquee */
-var clients=['NorthStar','Bloom & Co','LedgerFlow','UrbanNest','Vireo','Kettle & Co','Aperture','Meridian','Foundry','Nomad Labs'];
+var clients=['Akbar Study Abroad','Akbar Travels','Akbar Umrah','Akbar Training Center Bahrain','Akbar Academy','Al Sabahat Tours and Travels','Auroflair','Allaha Rakha','Scholar Academy'];
 var mq=document.getElementById('mq');
 if(mq){var one=clients.map(function(c){return '<span class="client"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M8 12l3 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'+c+'</span>';}).join('');mq.innerHTML=one+one;}
 
