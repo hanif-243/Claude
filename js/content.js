@@ -64,16 +64,19 @@ ctaBand+'</section>';
 
 /* ---------- PORTFOLIO ---------- */
 var cases=[
-  {cat:'meta',catL:'Meta Ads',t:'UrbanNest Realty',d:'Cut cost-per-lead 44% and doubled qualified site visits in 8 weeks.',img:'photo-1560518883-ce09059eeffa',m:[['-44%','Cost / lead','em'],['2.3x','Qualified leads','']]},
-  {cat:'ecom',catL:'E-commerce',t:'Bloom Skincare',d:'Scaled from 2.1x to 5.8x blended ROAS while tripling monthly revenue.',img:'photo-1522335789203-aabd1fc54bc9',m:[['5.8x','Blended ROAS','em'],['3.1x','Revenue','']]},
-  {cat:'seo',catL:'SEO',t:'LedgerFlow SaaS',d:'Grew organic demo requests 210% with a technical + content overhaul.',img:'photo-1551288049-bebda4e38f71',m:[['+210%','Organic leads','em'],['#1','Target keywords','']]},
-  {cat:'google',catL:'Google Ads',t:'Meridian Clinics',d:'Filled the calendar with a Performance Max + landing page rebuild.',img:'photo-1576091160399-112ba8d25d1d',m:[['-38%','Cost / booking','em'],['4.4x','ROAS','']]},
-  {cat:'web',catL:'Web + CRO',t:'Foundry Interiors',d:'A conversion-first rebuild lifted enquiry rate from 1.2% to 4.1%.',img:'photo-1497366754035-f200968a6e72',m:[['+240%','Conversion rate','em'],['3.4x','Enquiries','']]},
-  {cat:'meta',catL:'Meta + AI',t:'Nomad Labs',d:'AI follow-up automation booked 60% more calls from the same lead flow.',img:'photo-1531482615713-2afd69097998',m:[['+60%','Booked calls','em'],['24/7','Auto follow-up','']]}
+  {cat:'education',catL:'Education',tile:'ic-royal',ini:'AS',t:'Akbar Study Abroad',d:'Overseas education consultancy helping students navigate university admissions and visas.'},
+  {cat:'travel',catL:'Travel & Tourism',tile:'ic-em',ini:'AT',t:'Akbar Travels',d:'Full-service travel agency handling domestic and international bookings.'},
+  {cat:'travel',catL:'Travel & Tourism',tile:'ic-violet',ini:'AU',t:'Akbar Umrah',d:'Dedicated Umrah and pilgrimage travel packages and on-ground logistics.'},
+  {cat:'education',catL:'Education',tile:'ic-royal',ini:'TC',t:'Akbar Training Center Bahrain',d:'Professional certification and vocational training programs based in Bahrain.'},
+  {cat:'education',catL:'Education',tile:'ic-em',ini:'AA',t:'Akbar Academy',d:'Academic coaching and skill-development programs for students.'},
+  {cat:'travel',catL:'Travel & Tourism',tile:'ic-violet',ini:'ST',t:'Al Sabahat Tours and Travels',d:'Tours and travel planning across leisure and group packages.'},
+  {cat:'lifestyle',catL:'Lifestyle',tile:'ic-royal',ini:'AF',t:'Auroflair',d:'Lifestyle brand building its digital presence and audience.'},
+  {cat:'hospitality',catL:'Hospitality',tile:'ic-em',ini:'AR',t:'Allaha Rakha',d:'Catering brand serving events, functions and celebrations.'},
+  {cat:'education',catL:'Education',tile:'ic-violet',ini:'SA',t:'Scholar Academy',d:'Test-prep and tutoring academy for school and college students.'}
 ];
-function caseCard(c){return '<div class="port" data-cat="'+c.cat+'"><div class="port-img"><span class="cat">'+c.catL+'</span><img src="https://images.unsplash.com/'+c.img+'?w=700&q=80" alt="'+c.t+' case study" loading="lazy"></div><div class="port-body"><h3>'+c.t+'</h3><p>'+c.d+'</p><div class="port-metrics">'+c.m.map(function(x){return '<div class="m"><div class="v '+x[2]+'">'+x[0]+'</div><div class="k">'+x[1]+'</div></div>';}).join('')+'</div><a class="port-link" data-nav="contact">Read case study '+arrow+'</a></div></div>';}
-var portfolio='<section class="page" id="page-portfolio">'+pageHero('Portfolio','Proof, not promises.','Real accounts, real numbers. A sample of the compounding results we\u2019ve engineered across industries.')+
-'<section class="section"><div class="wrap"><div class="filter-bar reveal"><button class="active" data-filter="all">All work</button><button data-filter="meta">Meta Ads</button><button data-filter="google">Google Ads</button><button data-filter="seo">SEO</button><button data-filter="ecom">E-commerce</button><button data-filter="web">Web & CRO</button></div><div class="port-grid">'+cases.map(caseCard).join('')+'</div></div></section>'+
+function caseCard(c){return '<div class="port" data-cat="'+c.cat+'"><div class="port-img"><span class="cat">'+c.catL+'</span><div class="port-tile '+c.tile+'"><span>'+c.ini+'</span></div></div><div class="port-body"><h3>'+c.t+'</h3><p>'+c.d+'</p><a class="port-link" data-nav="contact">Get in touch '+arrow+'</a></div></div>';}
+var portfolio='<section class="page" id="page-portfolio">'+pageHero('Portfolio','Proof, not promises.','A selection of real brands we\u2019ve worked with across education, travel, training and hospitality.')+
+'<section class="section"><div class="wrap"><div class="filter-bar reveal"><button class="active" data-filter="all">All work</button><button data-filter="education">Education</button><button data-filter="travel">Travel & Tourism</button><button data-filter="hospitality">Hospitality</button><button data-filter="lifestyle">Lifestyle</button></div><div class="port-grid">'+cases.map(caseCard).join('')+'</div></div></section>'+
 '<section class="section dark-band"><div class="wrap"><div class="stats"><div class="stat reveal"><div class="num"><span>₹10Cr+</span></div><div class="lbl">Ad spend managed</div></div><div class="stat reveal d1"><div class="num"><span>7.2x</span></div><div class="lbl">Average ROAS</div></div><div class="stat reveal d2"><div class="num"><span>10K+</span></div><div class="lbl">Leads generated</div></div><div class="stat reveal d3"><div class="num"><span>41%</span></div><div class="lbl">Avg. CPL reduction</div></div></div></div></section>'+
 ctaBand+'</section>';
 
