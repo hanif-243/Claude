@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SocialPilot — Social Media OS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --surface-2:#fbfaf8; --border:#e7e4dd;
+  --text:#1c1b19; --text-muted:#6b6862; --text-faint:#a19d94;
+  --accent:#8a5cf6; --accent-ink:#ffffff; --accent-soft:#f1ebfe;
+  --success:#1f9d5a; --success-soft:#e7f7ee; --warning:#b7791f; --warning-soft:#fbf1de;
+  --danger:#d1453b; --danger-soft:#fbeae8;
+  --radius:14px; --radius-sm:9px;
+  --shadow:0 1px 2px rgba(20,18,14,.04), 0 8px 24px -12px rgba(20,18,14,.10);
+  --font-display:'Iowan Old Style','Georgia','Times New Roman',serif;
+  --font-ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#15141a; --surface:#1c1b22; --surface-2:#211f28; --border:#302e38;
+  --text:#f1efe9; --text-muted:#a6a3ad; --text-faint:#716f7a;
+  --accent:#a883ff; --accent-ink:#15141a; --accent-soft:#2a2436;
+  --success:#3fca85; --success-soft:#173226; --warning:#e0ac4c; --warning-soft:#332711;
+  --danger:#ef6d63; --danger-soft:#391c1c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-family:var(--font-display)}
+a{color:inherit}
+button{font-family:inherit}
+::selection{background:var(--accent-soft)}
+.hidden{display:none!important}
+input,select,textarea,button{font-size:14px;color:var(--text)}
+input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;width:100%;outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:72px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:5px;letter-spacing:.01em}
+.field{margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>.field{flex:1;min-width:160px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;font-size:13.5px;transition:transform .1s,border-color .15s,background .15s}
+.btn:hover{border-color:var(--text-faint)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{color:var(--danger);border-color:var(--danger-soft)}
+.btn.sm{padding:6px 12px;font-size:12.5px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn .spin{width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em;background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted)}
+.pill.accent{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.pill.success{background:var(--success-soft);color:var(--success);border-color:transparent}
+.pill.warning{background:var(--warning-soft);color:var(--warning);border-color:transparent}
+.pill.danger{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.card-header h2,.card-header h3{margin:0}
+.muted{color:var(--text-muted)}
+.faint{color:var(--text-faint);font-size:12.5px}
+hr.hair{border:none;border-top:1px solid var(--border);margin:16px 0}
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:236px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+.brand-mark{display:flex;align-items:center;gap:9px;padding:4px 8px 18px;font-family:var(--font-display);font-size:19px;font-weight:600}
+.brand-mark .dot{width:10px;height:10px;border-radius:3px;background:var(--accent)}
+.ws-switch{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 11px;cursor:pointer;margin-bottom:16px;position:relative}
+.ws-switch .ws-name{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-switch .ws-niche{font-size:11.5px;color:var(--text-muted)}
+.ws-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow);z-index:40;max-height:320px;overflow:auto}
+.ws-menu-item{padding:9px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border)}
+.ws-menu-item:last-child{border-bottom:none}
+.ws-menu-item:hover{background:var(--surface-2)}
+.ws-menu-item.active{color:var(--accent);font-weight:700}
+.ws-menu-new{padding:9px 11px;cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);text-align:center}
+nav.nav-list{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text-muted);font-weight:600;font-size:13.5px}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent)}
+.nav-item .ico{width:17px;text-align:center;flex-shrink:0}
+.sidebar-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px}
+.main{flex:1;min-width:0;padding:26px 30px 90px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:14px;flex-wrap:wrap}
+.page-title{margin:0 0 3px;font-size:26px}
+.page-sub{color:var(--text-muted);margin:0;font-size:13.5px}
+.grid{display:grid;gap:16px}
+.grid.cols-2{grid-template-columns:1fr 1fr}
+.grid.cols-3{grid-template-columns:repeat(3,1fr)}
+.grid.cols-4{grid-template-columns:repeat(4,1fr)}
+.grid.cols-5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:1100px){.grid.cols-5{grid-template-columns:repeat(3,1fr)}.grid.cols-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.grid.cols-2,.grid.cols-3,.grid.cols-4,.grid.cols-5{grid-template-columns:1fr}}
+.kpi .num{font-size:26px;font-weight:600;margin:2px 0}
+.kpi .delta{font-size:12px;font-weight:700}
+.delta.up{color:var(--success)}
+.delta.down{color:var(--danger)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--text-muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--border)}
+td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background:var(--surface-2)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:9px 14px;cursor:pointer;font-weight:700;font-size:13px;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--accent);border-color:var(--accent)}
+.toast-wrap{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{background:var(--text);color:var(--bg);padding:11px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;box-shadow:var(--shadow);max-width:320px;animation:toastin .18s ease}
+.toast.err{background:var(--danger)}
+.toast.ok{background:var(--success)}
+@keyframes toastin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,14,12,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:var(--surface);border-radius:var(--radius);max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:24px;box-shadow:var(--shadow)}
+.modal.wide{max-width:900px}
+.modal-close{float:right;cursor:pointer;color:var(--text-muted);font-size:20px;line-height:1}
+.badge-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px}
+.empty{text-align:center;padding:40px 20px;color:var(--text-muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:12.5px;font-weight:600}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.ai-note{font-size:11.5px;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:8px;display:inline-block;margin-top:6px}
+.flowbar{display:flex;align-items:center;gap:0;overflow-x:auto;padding:6px 0}
+.flowbar .step{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:96px;text-align:center}
+.flowbar .step .circ{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700}
+.flowbar .arrow{color:var(--text-faint);padding:0 4px;flex-shrink:0}
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;overflow-x:auto}
+@media(max-width:900px){.kanban{grid-template-columns:1fr;}}
+.kanban-col{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;min-height:120px}
+.kanban-col h4{margin:2px 6px 10px;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--text-muted)}
+.kcard{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px;margin-bottom:8px;cursor:grab;font-size:12.5px;box-shadow:var(--shadow)}
+.kcard.dragging{opacity:.4}
+.kanban-col.dragover{outline:2px dashed var(--accent)}
+.score-ring{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.bottom-nav{display:none}
+@media(max-width:820px){
+  .sidebar{display:none}
+  .main{padding:16px 14px 84px}
+  .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);z-index:60;overflow-x:auto}
+  .bottom-nav .nav-item{flex-direction:column;font-size:10.5px;gap:3px;flex:1;min-width:64px;text-align:center;border-radius:0}
+  table.responsive thead{display:none}
+  table.responsive, table.responsive tbody, table.responsive tr, table.responsive td{display:block;width:100%}
+  table.responsive tr{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;padding:8px}
+  table.responsive td{border:none;padding:5px 4px}
+  .grid.cols-2{grid-template-columns:1fr}
+}
+.checklist li{margin-bottom:6px}
+.qc-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.qc-item:last-child{border-bottom:none}
+.progress-bar{height:7px;background:var(--surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.progress-bar > div{height:100%;background:var(--accent)}
+.upload-box{border:2px dashed var(--border);border-radius:var(--radius);padding:28px;text-align:center;cursor:pointer;color:var(--text-muted)}
+.upload-box:hover{border-color:var(--accent);color:var(--accent)}
+.thumb-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumb-row img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================== CONSTANTS ============================== */
+const PILLARS = ['Education','Trust','Reach','Engagement','Conversion'];
+const PLATFORMS = {
+  Instagram:{formats:['Reel','Carousel','Single Image','Story'],maxCaption:2200,tone:'conversational, hook-first, punchy line breaks'},
+  LinkedIn:{formats:['Text Post','Carousel','Document','Article'],maxCaption:3000,tone:'professional but human, insight-led, no emoji spam'},
+  TikTok:{formats:['Short Video','Duet/Stitch','Series'],maxCaption:2200,tone:'fast, native, trend-aware, casual'},
+  YouTube:{formats:['Short','Long-form','Tutorial'],maxCaption:5000,tone:'clear value proposition, searchable title language'},
+  X:{formats:['Single Post','Thread'],maxCaption:280,tone:'sharp, concise, opinionated'},
+  Facebook:{formats:['Text Post','Image Post','Video'],maxCaption:2000,tone:'warm, community-oriented, slightly longer-form'}
+};
+const FORMATS = ['Reel','Carousel','Single Image','Story','Text Post'];
+const HOOK_TYPES = ['Question','Bold Statement','Stat/Number','Story Opener','Myth-Bust','Direct Callout'];
+const CTA_TYPES = ['Comment below','DM us','Save this post','Share with a friend','Book a call','Link in bio','Follow for more'];
+const BAN_LIST = ['unlock','transform','journey','game-changing','revolutionary','elevate','dive into',"don't miss out",'are you ready to'];
+const TRAILING_STOP = new Set(['a','an','the','their','for','with','of','to','and','or','in','on','at','its','his','her','my','your','our','who','that','which','by','from','into','onto','about','without','before','after','so','as','than','if']);
+const GOAL_WEIGHTS = {
+  Leads:{engagement:.15,reach:.10,saves:.15,shares:.10,leads:.40,followers:.10},
+  Sales:{engagement:.15,reach:.10,saves:.15,shares:.10,leads:.40,followers:.10},
+  Awareness:{engagement:.20,reach:.45,saves:.10,shares:.15,leads:.05,followers:.05},
+  Engagement:{engagement:.35,reach:.10,saves:.20,shares:.25,leads:.05,followers:.05}
+};
+const STORAGE_KEY = 'socialpilot_state_v2';
+
+/* ============================== TEXT UTILS ============================== */
+function cleanPhrase(p){
+  return (p||'').toString().trim().replace(/^[""'']+|[""'']+$/g,'').replace(/\.$/,'').trim();
+}
+function shortenPhrase(phrase, maxWords){
+  maxWords = maxWords || 7;
+  let words = cleanPhrase(phrase).split(/\s+/).filter(Boolean);
+  if(words.length <= maxWords) return words.join(' ');
+  words = words.slice(0, maxWords);
+  let guard = 0;
+  while(words.length > 1 && guard < 4){
+    const last = words[words.length-1].toLowerCase().replace(/[.,;:]$/,'');
+    if(TRAILING_STOP.has(last) || /ing$/.test(last)){ words.pop(); guard++; }
+    else break;
+  }
+  return words.join(' ');
+}
+function humanizationCheck(text){
+  const lower = (text||'').toLowerCase();
+  const flagged = BAN_LIST.filter(w => lower.includes(w));
+  return { clean: flagged.length === 0, flagged };
+}
+function uid(prefix){ return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`; }
+function fmtDate(d){ const dt = new Date(d+'T00:00:00'); return dt.toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+function pct(n){ return `${Math.round(n)}%`; }
+function escapeHtml(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ============================== LAYER 1: TEMPLATE ENGINE ============================== */
+const TEMPLATE_BANK = {
+  Education: [
+    (n,a) => `What most ${a} get wrong about ${n} in the first few weeks`,
+    (n,a) => `The ${n} checklist nobody hands ${a} before they start`,
+    (n,a) => `3 numbers ${a} should check before committing to ${n}`,
+    (n,a) => `A step-by-step breakdown of how ${n} actually works`,
+    (n,a) => `The question ${a} always ask about ${n} — answered properly`
+  ],
+  Trust: [
+    (n,a) => `Why ${a} trust us with ${n} decisions`,
+    (n,a) => `A real story from ${a} who went through ${n}`,
+    (n,a) => `Behind the scenes: how we handle ${n} for ${a}`,
+    (n,a) => `The mistake we see ${a} make with ${n} — and how we fix it`,
+    (n,a) => `What ${a} say after working with us on ${n}`
+  ],
+  Reach: [
+    (n,a) => `A myth about ${n} that ${a} still believe`,
+    (n,a) => `The one thing that changed everything for ${a} exploring ${n}`,
+    (n,a) => `Unpopular opinion: what ${a} need to hear about ${n}`,
+    (n,a) => `${n} explained in a way ${a} will actually remember`,
+    (n,a) => `The trend in ${n} every ${a} should know about`
+  ],
+  Engagement: [
+    (n,a) => `This or that: two paths ${a} face in ${n}`,
+    (n,a) => `Tell us: what's your biggest worry about ${n}?`,
+    (n,a) => `Rate your ${n} readiness — be honest`,
+    (n,a) => `We asked ${a} their #1 question about ${n} — here's the answer`,
+    (n,a) => `Fill in the blank: the hardest part of ${n} is ___`
+  ],
+  Conversion: [
+    (n,a) => `Why now is the right time for ${a} to start ${n}`,
+    (n,a) => `What ${a} get when they choose us for ${n}`,
+    (n,a) => `The cost of waiting on ${n} — a real comparison`,
+    (n,a) => `3 signs ${a} are ready to move forward with ${n}`,
+    (n,a) => `Book a call: let's make your ${n} plan together`
+  ]
+};
+function audiencePhrase(ws){
+  const a = ws.audience || {};
+  return shortenPhrase(a.occupation || a.description || 'your audience', 6) || 'your audience';
+}
+function genericTemplateTopicBank(ws){
+  const niche = cleanPhrase(ws.niche) || 'your industry';
+  const audience = audiencePhrase(ws);
+  const bank = [];
+  PILLARS.forEach(pillar=>{
+    TEMPLATE_BANK[pillar].forEach((tpl,i)=>{
+      bank.push({ id: uid('tb'), pillar, topic: cleanPhrase(tpl(niche, audience)) });
+    });
+  });
+  return bank;
+}
+
+/* ============================== LAYER 2: LIVE AI ============================== */
+async function callClaude(messages, opts){
+  opts = opts || {};
+  const body = { model: 'claude-sonnet-4-6', max_tokens: 1000, messages };
+  if(opts.system) body.system = opts.system;
+  if(opts.tools) body.tools = opts.tools;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if(!res.ok) throw new Error('Claude API error ' + res.status);
+  const data = await res.json();
+  const text = (data.content || []).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+  return { raw: data, text };
+}
+function extractJson(text){
+  const m = text.match(/\[[\s\S]*\]/) || text.match(/\{[\s\S]*\}/);
+  if(!m) throw new Error('No JSON found in AI response');
+  return JSON.parse(m[0]);
+}
+async function generateTopicBankAI(ws){
+  const prompt = `You are a social media strategist for a small business.
+Niche: "${cleanPhrase(ws.niche)}". Industry: "${cleanPhrase(ws.industry)}". Market: "${cleanPhrase(ws.market)}".
+Audience: ${JSON.stringify(ws.audience)}. Goal: "${ws.goal}". Offer: "${cleanPhrase(ws.offer)}".
+Generate exactly 25 specific social post topics: 5 each for pillars Education, Trust, Reach, Engagement, Conversion.
+Each topic must reference the real niche/audience specifics above, be one sentence, and avoid generic filler.
+Return ONLY valid JSON (no markdown fences, no commentary) as an array: [{"pillar":"Education","topic":"..."}]`;
+  const { text } = await callClaude([{ role:'user', content: prompt }]);
+  const parsed = extractJson(text);
+  if(!Array.isArray(parsed) || parsed.length < 10) throw new Error('AI topic bank malformed');
+  return parsed.map(t => ({ id: uid('tbai'), pillar: PILLARS.includes(t.pillar)?t.pillar:'Education', topic: cleanPhrase(t.topic) }));
+}
+async function ensureTopicBank(ws, options){
+  options = options || {};
+  if(!options.force && ws.topicBank && ws.topicBank.length) return ws.topicBank;
+  ws.topicBank = genericTemplateTopicBank(ws);
+  saveState();
+  try{
+    const aiBank = await generateTopicBankAI(ws);
+    ws.topicBank = aiBank;
+  }catch(e){
+    console.error('AI topic bank upgrade failed, keeping offline bank:', e);
+  }
+  saveState();
+  return ws.topicBank;
+}
+
+/* ============================== STATE ============================== */
+let STATE = null;
+function WS(){ return STATE.workspaces[STATE.activeWorkspace]; }
+function defaultPillars(){ return { Education:25, Trust:20, Reach:20, Engagement:20, Conversion:15 }; }
+function newWorkspaceShell(fields){
+  return Object.assign({
+    id: uid('ws'),
+    brandName: '', niche: '', industry: '', market: '', website: '', igHandle: '',
+    audience: { ageRange:'', location:'', occupation:'', problems:[], desires:[], objections:[], questions:[] },
+    goal: 'Leads', offer: '', offerCTA: '',
+    voice: { tones: ['Friendly'], description: '' },
+    pillars: defaultPillars(),
+    topicBank: [],
+    posts: [],
+    savedFolders: { Ideas: [], 'Ready to Shoot': [], 'Ready to Publish': [], 'Best Performers': [] },
+    createdAt: new Date().toISOString()
+  }, fields || {});
+}
+function isValidState(s){
+  return s && typeof s === 'object' && s.workspaces && s.activeWorkspace && s.workspaces[s.activeWorkspace];
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) throw new Error('empty');
+    const parsed = JSON.parse(raw);
+    if(!isValidState(parsed)) throw new Error('bad shape');
+    STATE = parsed;
+    if(!STATE.theme) STATE.theme = 'light';
+  }catch(e){
+    STATE = buildInitialState();
+    saveState();
+  }
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); }
+  catch(e){ console.error('Failed to persist state', e); }
+}
+
+/* ============================== CONTENT GENERATION HELPERS ============================== */
+function hookForTopic(topic, hookType){
+  const t = cleanPhrase(topic);
+  switch(hookType){
+    case 'Question': return `${t}?`.replace(/\?\?$/,'?');
+    case 'Bold Statement': return `Here's the truth: ${t.charAt(0).toLowerCase()+t.slice(1)}.`;
+    case 'Stat/Number': return `1 in 3 people miss this: ${t.charAt(0).toLowerCase()+t.slice(1)}.`;
+    case 'Story Opener': return `Last week someone asked us: ${t.charAt(0).toLowerCase()+t.slice(1)}.`;
+    case 'Myth-Bust': return `Myth: this doesn't matter. Reality — ${t.charAt(0).toLowerCase()+t.slice(1)}.`;
+    case 'Direct Callout': return `If you're reading this — ${t.charAt(0).toLowerCase()+t.slice(1)}.`;
+    default: return t;
+  }
+}
+function scriptForTopic(ws, topic, format){
+  const niche = cleanPhrase(ws.niche) || 'this';
+  const lines = [
+    `Open on-camera with the hook, direct to lens.`,
+    `Beat 1: name the problem — "${shortenPhrase(topic,10)}."`,
+    `Beat 2: give one concrete, specific piece of proof or example from ${niche}.`,
+    `Beat 3: land the takeaway in one plain sentence.`,
+    `Close with the CTA on screen + voiced.`
+  ];
+  if(format === 'Carousel'){
+    return [`Slide 1 — Hook headline.`, `Slide 2-4 — one idea per slide, short text, specific to ${niche}.`, `Slide 5 — recap + CTA slide.`].join('\n');
+  }
+  return lines.join('\n');
+}
+function captionForTopic(ws, topic, hook, ctaType){
+  const offer = cleanPhrase(ws.offer);
+  const body = `${hook}\n\n${shortenPhrase(topic,14)} — and it's more common than people admit.\n\nHere's what we'd tell a friend in that spot: start with the one decision that's actually reversible, and get the irreversible ones reviewed by someone who's done it before.`;
+  const cta = ctaFromType(ws, ctaType);
+  return `${body}\n\n${cta}`;
+}
+function ctaFromType(ws, ctaType){
+  const offer = cleanPhrase(ws.offer) || 'our offer';
+  const brand = cleanPhrase(ws.brandName) || 'us';
+  switch(ctaType){
+    case 'Comment below': return `Drop a comment — what's the part you're most unsure about?`;
+    case 'DM us': return `Send us a DM and we'll walk you through it.`;
+    case 'Save this post': return `Save this so you have it when you actually need it.`;
+    case 'Share with a friend': return `Tag someone who needs to see this.`;
+    case 'Book a call': return `Ready to talk it through? Book a free call with ${brand}.`;
+    case 'Link in bio': return `Full details on ${offer} — link in bio.`;
+    case 'Follow for more': return `Follow for more of this, every week.`;
+    default: return `Want help with this? Reach out to ${brand}.`;
+  }
+}
+function hashtagsForWorkspace(ws, n){
+  n = n || 10;
+  const niche = cleanPhrase(ws.niche).toLowerCase().replace(/[^a-z0-9\s]/g,'').split(/\s+/).filter(Boolean);
+  const industry = cleanPhrase(ws.industry).toLowerCase().replace(/[^a-z0-9\s]/g,'').split(/\s+/).filter(Boolean);
+  const location = cleanPhrase(ws.audience?.location || ws.market).toLowerCase().replace(/[^a-z0-9\s]/g,'').split(/\s+/).filter(Boolean);
+  const brand = cleanPhrase(ws.brandName).toLowerCase().replace(/[^a-z0-9]/g,'');
+  const mk = arr => arr.filter(Boolean).map(w => '#'+w).filter(h=>h.length>1);
+  const broad = mk(industry).concat(['#smallbusiness','#growthtips']);
+  const nicheTags = mk(niche).map(h=>h+'tips');
+  const audienceTags = mk(niche).concat(['#howto'+((niche[0])||'grow')]);
+  const locationTags = mk(location);
+  const branded = brand ? ['#'+brand] : [];
+  const all = [...new Set([...broad, ...nicheTags, ...audienceTags, ...locationTags, ...branded])].filter(h=>h.length>2);
+  return all.slice(0, n);
+}
+function scoreContent(ws, post){
+  let score = 40;
+  const breakdown = {};
+  const hookLen = (post.hook||'').split(/\s+/).length;
+  breakdown.hookStrength = hookLen>3 && hookLen<22 ? 20 : 10;
+  const h = humanizationCheck((post.hook||'')+' '+(post.caption||''));
+  breakdown.humanTone = h.clean ? 20 : 5;
+  breakdown.specificity = /\d/.test(post.topic||'') || (post.topic||'').length>35 ? 15 : 8;
+  breakdown.ctaClarity = post.ctaType ? 15 : 0;
+  breakdown.hashtagMix = (post.hashtags||[]).length>=5 ? 15 : 6;
+  breakdown.formatFit = post.format ? 15 : 0;
+  score = Object.values(breakdown).reduce((a,b)=>a+b,0);
+  return { total: Math.min(100, score), breakdown };
+}
+
+/* ============================== PLAN GENERATOR ============================== */
+function pickPillarSequence(pillars, count){
+  const entries = Object.entries(pillars).filter(([,v])=>v>0);
+  if(!entries.length) return Array(count).fill(PILLARS[0]);
+  const counters = {}; entries.forEach(([p])=>counters[p]=0);
+  const seq = [];
+  for(let i=0;i<count;i++){
+    let best=null, bestRatio=Infinity;
+    entries.forEach(([p,w])=>{ const r = counters[p]/w; if(r<bestRatio){bestRatio=r;best=p;} });
+    seq.push(best); counters[best]++;
+  }
+  return seq;
+}
+function generateContentPlan(ws, opts){
+  const duration = opts.duration || 30;
+  const frequency = opts.frequency || 5;
+  const formats = (opts.formats && opts.formats.length) ? opts.formats : FORMATS;
+  const totalPosts = Math.max(1, Math.round(duration/7*frequency));
+  const pillarSeq = pickPillarSequence(ws.pillars, totalPosts);
+  const bank = ws.topicBank && ws.topicBank.length ? ws.topicBank : genericTemplateTopicBank(ws);
+  const byPillar = {}; PILLARS.forEach(p => byPillar[p] = bank.filter(t=>t.pillar===p));
+  const idx = {};
+  const recentTopics = [];
+  const posts = [];
+  const startDate = new Date();
+  const gapDays = Math.max(1, Math.floor(7/frequency));
+  let dayCounter = 0;
+  let lastCTA = null, ctaStreak = 0;
+  for(let i=0;i<totalPosts;i++){
+    const pillar = pillarSeq[i];
+    const pool = byPillar[pillar] && byPillar[pillar].length ? byPillar[pillar] : bank;
+    idx[pillar] = idx[pillar] || 0;
+    let attempts = 0, topic = pool[idx[pillar] % pool.length];
+    while(recentTopics.slice(-3).includes(topic.topic) && attempts < pool.length){
+      idx[pillar]++; topic = pool[idx[pillar] % pool.length]; attempts++;
+    }
+    idx[pillar]++;
+    recentTopics.push(topic.topic);
+
+    const format = formats[i % formats.length];
+    const hookType = HOOK_TYPES[i % HOOK_TYPES.length];
+    let cta = CTA_TYPES[i % CTA_TYPES.length];
+    if(cta === lastCTA){ ctaStreak++; } else { ctaStreak = 0; }
+    if(ctaStreak >= 2){ cta = CTA_TYPES[(i+1) % CTA_TYPES.length]; ctaStreak = 0; }
+    lastCTA = cta;
+
+    const date = new Date(startDate.getTime() + dayCounter*86400000);
+    dayCounter += gapDays;
+    const hook = hookForTopic(topic.topic, hookType);
+    posts.push({
+      id: uid('post'),
+      date: date.toISOString().slice(0,10),
+      pillar, format, hookType, ctaType: cta,
+      topic: topic.topic,
+      hook,
+      script: scriptForTopic(ws, topic.topic, format),
+      caption: captionForTopic(ws, topic.topic, hook, cta),
+      cta: ctaFromType(ws, cta),
+      hashtags: hashtagsForWorkspace(ws, 10),
+      status: 'Planned', boardStatus: 'Planned',
+      qualityScore: null, performance: null, notes: opts.notes || ''
+    });
+  }
+  return posts;
+}
+function planQualityCheck(posts){
+  const formatCounts = {}, hookCounts = {}, pillarCounts = {};
+  posts.forEach(p=>{
+    formatCounts[p.format] = (formatCounts[p.format]||0)+1;
+    hookCounts[p.hookType] = (hookCounts[p.hookType]||0)+1;
+    pillarCounts[p.pillar] = (pillarCounts[p.pillar]||0)+1;
+  });
+  return { formatCounts, hookCounts, pillarCounts, total: posts.length };
+}
+
+/* ============================== PERFORMANCE ANALYSIS ============================== */
+function computeRates(m){
+  const reach = Math.max(1, Number(m.reach)||0);
+  const engagement = (Number(m.likes)||0)+(Number(m.comments)||0)+(Number(m.shares)||0)+(Number(m.saves)||0);
+  return {
+    engagementRate: engagement/reach*100,
+    saveRate: (Number(m.saves)||0)/reach*100,
+    shareRate: (Number(m.shares)||0)/reach*100,
+    commentRate: (Number(m.comments)||0)/reach*100,
+    followerConversion: (Number(m.followers)||0)/reach*100,
+    leadConversion: (Number(m.leads)||0)/reach*100
+  };
+}
+function compositeScore(goal, rates){
+  const w = GOAL_WEIGHTS[goal] || GOAL_WEIGHTS.Engagement;
+  const norm = v => Math.min(100, v*8);
+  const reachNorm = Math.min(100, (rates._reach||0)/50);
+  return Math.round(
+    norm(rates.engagementRate)*w.engagement +
+    reachNorm*w.reach +
+    norm(rates.saveRate)*w.saves +
+    norm(rates.shareRate)*w.shares +
+    norm(rates.leadConversion*4)*w.leads +
+    norm(rates.followerConversion*4)*w.followers
+  );
+}
+function flagForScore(score){
+  if(score>=80) return '🏆';
+  if(score>=60) return '📈';
+  if(score>=40) return '➖';
+  return '📉';
+}
+function analyzePerformance(ws, post, metrics){
+  const rates = computeRates(metrics);
+  rates._reach = Number(metrics.reach)||0;
+  const score = compositeScore(ws.goal, rates);
+  post.performance = Object.assign({}, metrics, { rates, score, flag: flagForScore(score), analyzedAt: new Date().toISOString() });
+  post.status = 'Analyzed'; post.boardStatus = 'Analyzed';
+  saveState();
+  return post.performance;
+}
+
+/* ============================== INSIGHTS ============================== */
+function analyzedPosts(ws){ return (ws.posts||[]).filter(p=>p.performance); }
+function topBy(arr, keyFn, valFn){
+  const map = {};
+  arr.forEach(p=>{ const k = keyFn(p); if(k==null) return; map[k]=map[k]||{count:0,total:0}; map[k].count++; map[k].total += valFn(p); });
+  return Object.entries(map).map(([k,v])=>({key:k,count:v.count,avg:v.total/v.count})).sort((a,b)=>b.avg-a.avg);
+}
+function generateInsights(ws){
+  const ap = analyzedPosts(ws);
+  if(!ap.length) return null;
+  const score = p => p.performance.score;
+  return {
+    topFormats: topBy(ap, p=>p.format, score),
+    topPillars: topBy(ap, p=>p.pillar, score),
+    topHooks: topBy(ap, p=>p.hookType, score),
+    topDays: topBy(ap, p=>new Date(p.date+'T00:00:00').toLocaleDateString(undefined,{weekday:'long'}), score),
+    fatigue: detectContentFatigue(ws),
+    gaps: detectContentGaps(ws)
+  };
+}
+function detectContentFatigue(ws){
+  const cutoff = Date.now() - 21*86400000;
+  const recent = (ws.posts||[]).filter(p => new Date(p.date+'T00:00:00').getTime() >= cutoff);
+  const counts = {};
+  recent.forEach(p => { counts[p.topic] = (counts[p.topic]||0)+1; });
+  return Object.entries(counts).filter(([,c])=>c>=3).map(([topic,c])=>({topic,count:c}));
+}
+function detectContentGaps(ws){
+  const covered = new Set((ws.posts||[]).map(p=>p.pillar));
+  return PILLARS.filter(p => !covered.has(p) || (ws.posts||[]).filter(x=>x.pillar===p).length < 2);
+}
+function generateRecommendations(ws){
+  const insights = generateInsights(ws);
+  const bank = ws.topicBank && ws.topicBank.length ? ws.topicBank : genericTemplateTopicBank(ws);
+  const usedTopics = new Set((ws.posts||[]).map(p=>p.topic));
+  const gaps = insights ? insights.gaps : PILLARS;
+  const preferredPillars = gaps.length ? gaps : (insights ? insights.topPillars.slice(0,2).map(x=>x.key) : PILLARS);
+  const candidates = bank.filter(t => preferredPillars.includes(t.pillar) && !usedTopics.has(t.topic));
+  const pool = candidates.length >= 5 ? candidates : bank.filter(t=>!usedTopics.has(t.topic));
+  return pool.slice(0,5).map(t => ({
+    pillar: t.pillar, topic: t.topic,
+    hook: hookForTopic(t.topic, HOOK_TYPES[Math.floor(Math.random()*HOOK_TYPES.length)])
+  }));
+}
+
+/* ============================== CSV EXPORT ============================== */
+async function exportCSV(ws){
+  const filename = `${(ws.brandName||'socialpilot').replace(/\s+/g,'_')}_content.csv`;
+  const cols = ['date','pillar','format','hookType','topic','hook','ctaType','status','qualityScore','performanceScore'];
+  const rows = (ws.posts||[]).map(p => [
+    p.date, p.pillar, p.format, p.hookType, p.topic, p.hook, p.ctaType, p.status,
+    p.qualityScore ? p.qualityScore.total : '', p.performance ? p.performance.score : ''
+  ]);
+  const csv = [cols.join(',')].concat(rows.map(r => r.map(v => `"${String(v==null?'':v).replace(/"/g,'""')}"`).join(','))).join('\n');
+
+  if(typeof claude !== 'undefined' && claude.use){
+    // Running inside a Claude.ai Artifact viewer — plain <a download> links are inert there,
+    // so hand the file to the viewer through the downloads capability instead.
+    try{
+      const downloads = await claude.use('downloads');
+      if(!downloads){ showToast('CSV export is not available in this view.', 'error'); return; }
+      await downloads.save({ filename, data: csv });
+      showToast('CSV exported.', 'success');
+    }catch(e){
+      if(e && e.code === 'declined') return;
+      console.error('CSV export failed:', e);
+      showToast('Could not export CSV.', 'error');
+    }
+    return;
+  }
+  // Standalone browser use (outside the Artifact viewer) — a direct blob download works fine here.
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ============================== TOAST ============================== */
+function showToast(msg, type){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type==='error' ? ' err' : type==='success' ? ' ok' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.remove(); }, 3800);
+}
+
+/* ============================== DEMO WORKSPACE ============================== */
+function buildDemoWorkspace(){
+  const audience = {
+    ageRange: '26-42', location: 'Austin, TX', occupation: 'busy professionals starting strength training',
+    problems: ['No idea how to structure a week of training','Scared of getting hurt lifting alone','Plateaued after 6 months of random workouts'],
+    desires: ['Visible strength gains without living in the gym','A plan they can actually stick to','Feeling confident under a barbell'],
+    objections: ['Coaching feels too expensive','Worried it will take over their schedule','Tried online coaching before and it felt generic'],
+    questions: ['How many days a week do I actually need to lift?','Do I need a coach if I already know the basic lifts?','Will this work if I travel a lot for work?']
+  };
+  const demoTopicsRaw = [
+    ['Education','The 3-lift check most people skip before increasing weight'],
+    ['Education','What "progressive overload" actually means for someone with a 9-to-5'],
+    ['Education','How to structure 3 lifting days when your schedule keeps changing'],
+    ['Education','The warm-up sequence that prevents 80% of the shoulder tweaks we see'],
+    ['Education','Reading your own recovery signals instead of guessing'],
+    ['Trust','Why a client who "failed" three programs finally stuck with this one'],
+    ['Trust','What our first session actually looks like, no surprises'],
+    ['Trust','The client message that reminded us why we coach this way'],
+    ['Trust','How we adjust a plan the week travel or work gets chaotic'],
+    ['Trust','What 12 months of consistent coaching looks like on paper'],
+    ['Reach','The strength-training myth that keeps beginners benched for months'],
+    ['Reach','Why "just add more reps" is bad advice past month two'],
+    ['Reach','The single number that predicts injury risk better than max lifts'],
+    ['Reach','What professional lifters do differently in their off weeks'],
+    ['Reach','The recovery trend everyone is talking about — does it hold up'],
+    ['Engagement','Squat, deadlift, or bench — which one intimidates you most?'],
+    ['Engagement','Rate your current program: are you guessing or following a plan?'],
+    ['Engagement','We asked clients their #1 fear before session one — the answers'],
+    ['Engagement','Fill in the blank: the hardest part of staying consistent is ___'],
+    ['Engagement','This or that: early morning training vs. after-work training'],
+    ['Conversion','Why the next 4 weeks are the cheapest time to fix your form'],
+    ['Conversion','What you get in month one of coaching with us'],
+    ['Conversion','The real cost of another year of guessing in the gym'],
+    ['Conversion','3 signs you are ready for a structured program, not another app'],
+    ['Conversion','Book a free form check — no pitch, just an honest look']
+  ];
+  const hookTypesCycle = HOOK_TYPES;
+  const formatsCycle = ['Reel','Carousel','Single Image','Reel','Story'];
+  const ctaCycle = CTA_TYPES;
+  const wsShell = newWorkspaceShell({
+    id: 'demo', brandName: 'Peak Form Coaching', niche: 'in-person strength coaching for busy professionals',
+    industry: 'Fitness & Coaching', market: 'Austin, TX', website: 'peakformcoaching.com', igHandle: '@peakform.coaching',
+    audience, goal: 'Leads', offer: '4-week strength foundations program', offerCTA: 'Book a free form check',
+    voice: { tones: ['Direct','Encouraging','No-nonsense'], description: 'Talks like a coach who respects your time — plain language, real numbers, zero hype.' },
+    pillars: { Education:30, Trust:20, Reach:15, Engagement:15, Conversion:20 }
+  });
+  wsShell.topicBank = demoTopicsRaw.map(([pillar,topic],i)=>({ id: uid('tb'), pillar, topic }));
+
+  const posts = [];
+  const startDate = new Date(); startDate.setDate(startDate.getDate()-46);
+  demoTopicsRaw.forEach((entry, i) => {
+    const [pillar, topic] = entry;
+    const hookType = hookTypesCycle[i % hookTypesCycle.length];
+    const format = formatsCycle[i % formatsCycle.length];
+    const ctaType = ctaCycle[i % ctaCycle.length];
+    const hook = hookForTopic(topic, hookType);
+    const date = new Date(startDate.getTime() + i*36*3600*1000);
+    posts.push({
+      id: uid('post'), date: date.toISOString().slice(0,10),
+      pillar, format, hookType, ctaType, topic, hook,
+      script: scriptForTopic(wsShell, topic, format),
+      caption: captionForTopic(wsShell, topic, hook, ctaType),
+      cta: ctaFromType(wsShell, ctaType),
+      hashtags: hashtagsForWorkspace(wsShell, 10),
+      status: 'Planned', boardStatus: 'Planned', qualityScore: null, performance: null, notes: ''
+    });
+  });
+  // Add 6 extra combinatorial-but-distinct posts to exceed 30
+  const extraTopics = [
+    ['Education','The one mobility drill we make every new client do in week one'],
+    ['Trust','A before/after from a client who almost quit at week 3'],
+    ['Reach','Why "no pain no gain" is quietly ruining people\'s progress'],
+    ['Engagement','Poll: what time of day do you actually train, not plan to train?'],
+    ['Conversion','The difference between a generic app plan and a coached one, in dollars'],
+    ['Education','How we decide when a client is ready to add weight to the bar']
+  ];
+  extraTopics.forEach((entry,j) => {
+    const i = demoTopicsRaw.length + j;
+    const [pillar, topic] = entry;
+    const hookType = hookTypesCycle[i % hookTypesCycle.length];
+    const format = formatsCycle[i % formatsCycle.length];
+    const ctaType = ctaCycle[i % ctaCycle.length];
+    const hook = hookForTopic(topic, hookType);
+    const date = new Date(startDate.getTime() + i*36*3600*1000);
+    posts.push({
+      id: uid('post'), date: date.toISOString().slice(0,10),
+      pillar, format, hookType, ctaType, topic, hook,
+      script: scriptForTopic(wsShell, topic, format),
+      caption: captionForTopic(wsShell, topic, hook, ctaType),
+      cta: ctaFromType(wsShell, ctaType),
+      hashtags: hashtagsForWorkspace(wsShell, 10),
+      status: 'Planned', boardStatus: 'Planned', qualityScore: null, performance: null, notes: ''
+    });
+  });
+
+  posts.forEach(p => { p.qualityScore = scoreContent(wsShell, p); });
+
+  // Give 22 of them performance data with realistic, varied numbers
+  const perfSeeds = [
+    {reach:4200,likes:310,comments:44,shares:38,saves:120,profileVisits:90,followers:22,leads:6},
+    {reach:2100,likes:95,comments:11,shares:6,saves:20,profileVisits:24,followers:3,leads:0},
+    {reach:6800,likes:520,comments:71,shares:64,saves:210,profileVisits:180,followers:41,leads:9},
+    {reach:1500,likes:60,comments:5,shares:2,saves:10,profileVisits:12,followers:1,leads:0},
+    {reach:3300,likes:180,comments:22,shares:18,saves:55,profileVisits:50,followers:9,leads:2},
+    {reach:5100,likes:410,comments:58,shares:45,saves:160,profileVisits:130,followers:30,leads:7},
+    {reach:2600,likes:130,comments:15,shares:9,saves:33,profileVisits:35,followers:5,leads:1},
+    {reach:7600,likes:610,comments:88,shares:79,saves:260,profileVisits:210,followers:52,leads:11},
+    {reach:1900,likes:70,comments:6,shares:3,saves:14,profileVisits:15,followers:1,leads:0},
+    {reach:4700,likes:350,comments:49,shares:40,saves:135,profileVisits:100,followers:24,leads:5},
+    {reach:3100,likes:160,comments:19,shares:14,saves:48,profileVisits:44,followers:8,leads:1},
+    {reach:8900,likes:720,comments:101,shares:95,saves:310,profileVisits:260,followers:63,leads:14},
+    {reach:2400,likes:100,comments:9,shares:5,saves:22,profileVisits:20,followers:2,leads:0},
+    {reach:5600,likes:430,comments:60,shares:50,saves:175,profileVisits:140,followers:33,leads:8},
+    {reach:1700,likes:55,comments:4,shares:2,saves:9,profileVisits:11,followers:0,leads:0},
+    {reach:3900,likes:260,comments:33,shares:27,saves:88,profileVisits:70,followers:16,leads:3},
+    {reach:6200,likes:480,comments:66,shares:58,saves:195,profileVisits:160,followers:38,leads:10},
+    {reach:2200,likes:88,comments:8,shares:4,saves:16,profileVisits:18,followers:1,leads:0},
+    {reach:4400,likes:320,comments:45,shares:36,saves:112,profileVisits:95,followers:21,leads:4},
+    {reach:9800,likes:820,comments:118,shares:110,saves:360,profileVisits:300,followers:74,leads:16},
+    {reach:2900,likes:140,comments:14,shares:8,saves:29,profileVisits:30,followers:4,leads:1},
+    {reach:5300,likes:400,comments:55,shares:47,saves:150,profileVisits:120,followers:27,leads:6}
+  ];
+  for(let i=0;i<perfSeeds.length && i<posts.length;i++){
+    analyzePerformance(wsShell, posts[i], perfSeeds[i]);
+  }
+  // vary status/board for realism
+  posts.forEach((p,i)=>{
+    if(!p.performance){
+      p.boardStatus = i % 5 === 0 ? 'Ready' : (i%3===0 ? 'Idea' : 'Planned');
+      p.status = p.boardStatus;
+    }
+  });
+  wsShell.posts = posts;
+  wsShell.savedFolders.Ideas = posts.slice(0,3).map(p=>p.id);
+  wsShell.savedFolders['Ready to Shoot'] = posts.filter(p=>p.boardStatus==='Ready').slice(0,3).map(p=>p.id);
+  wsShell.savedFolders['Best Performers'] = analyzedPosts(wsShell).sort((a,b)=>b.performance.score-a.performance.score).slice(0,4).map(p=>p.id);
+  return wsShell;
+}
+
+function buildInitialState(){
+  const demo = buildDemoWorkspace();
+  return { theme: 'light', activeWorkspace: 'demo', workspaces: { demo } };
+}
+
+/* ============================== ROUTER / RENDER ============================== */
+let ROUTE = 'dashboard';
+let UI = { wsMenuOpen:false, modal:null, calendarFilter:{}, planPreview:null, trendResults:null, trendError:null, auditImages:[], auditResult:null, auditError:null, createAI:{}, chart:null };
+
+function navigate(route){ ROUTE = route; UI.wsMenuOpen = false; render(); window.scrollTo(0,0); }
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="app-shell">
+      ${renderSidebar()}
+      <div class="main">${renderPage()}</div>
+    </div>
+    ${renderBottomNav()}
+    ${UI.modal ? renderModal() : ''}
+  `;
+  attachGlobalHandlers();
+  if(ROUTE==='dashboard') mountDashboardChart();
+}
+
+const NAV_ITEMS = [
+  {id:'dashboard', label:'Dashboard', icon:'◧'},
+  {id:'strategy', label:'Strategy', icon:'◎'},
+  {id:'plan', label:'Plan', icon:'▤'},
+  {id:'create', label:'Create', icon:'✎'},
+  {id:'calendar', label:'Calendar', icon:'▦'},
+  {id:'audit', label:'IG Audit', icon:'◐'},
+  {id:'analyze', label:'Analyze', icon:'▲'},
+  {id:'insights', label:'Insights', icon:'✦'},
+  {id:'trending', label:'Trending', icon:'↗'},
+  {id:'saved', label:'Saved', icon:'▣'},
+  {id:'settings', label:'Settings', icon:'⚙'}
+];
+
+function renderSidebar(){
+  const ws = WS();
+  return `
+  <div class="sidebar">
+    <div class="brand-mark"><span class="dot"></span> SocialPilot</div>
+    <div class="ws-switch" onclick="event.stopPropagation();UI.wsMenuOpen=!UI.wsMenuOpen;render()">
+      <div class="ws-name">${escapeHtml(ws.brandName||'Untitled brand')}</div>
+      <div class="ws-niche">${escapeHtml(ws.niche||'No niche set')}</div>
+      ${UI.wsMenuOpen ? renderWsMenu() : ''}
+    </div>
+    <nav class="nav-list">
+      ${NAV_ITEMS.map(n=>`<div class="nav-item ${ROUTE===n.id?'active':''}" onclick="navigate('${n.id}')"><span class="ico">${n.icon}</span>${n.label}</div>`).join('')}
+    </nav>
+    <div class="sidebar-foot">
+      <button class="btn ghost sm" onclick="toggleTheme()">${STATE.theme==='dark'?'☀ Light':'☾ Dark'}</button>
+    </div>
+  </div>`;
+}
+function renderBottomNav(){
+  return `<div class="bottom-nav">
+    ${NAV_ITEMS.slice(0,6).map(n=>`<div class="nav-item ${ROUTE===n.id?'active':''}" onclick="navigate('${n.id}')"><span class="ico">${n.icon}</span>${n.label}</div>`).join('')}
+  </div>`;
+}
+function renderWsMenu(){
+  const items = Object.values(STATE.workspaces).map(w => `
+    <div class="ws-menu-item ${w.id===STATE.activeWorkspace?'active':''}" onclick="event.stopPropagation();switchWorkspace('${w.id}')">
+      ${escapeHtml(w.brandName||'Untitled')} <span class="faint">${escapeHtml(w.niche||'')}</span>
+    </div>`).join('');
+  return `<div class="ws-menu" onclick="event.stopPropagation()">
+    ${items}
+    <div class="ws-menu-new" onclick="openModal('newWorkspace')">+ New workspace</div>
+  </div>`;
+}
+function toggleTheme(){
+  STATE.theme = STATE.theme==='dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', STATE.theme);
+  saveState(); render();
+}
+function switchWorkspace(id){
+  if(!STATE.workspaces[id]) return;
+  STATE.activeWorkspace = id; UI.wsMenuOpen=false; saveState(); navigate('dashboard');
+}
+function attachGlobalHandlers(){
+  document.addEventListener('click', ()=>{ if(UI.wsMenuOpen){ UI.wsMenuOpen=false; render(); } }, { once:true });
+}
+
+function renderPage(){
+  switch(ROUTE){
+    case 'dashboard': return renderDashboard();
+    case 'strategy': return renderStrategy();
+    case 'plan': return renderPlan();
+    case 'create': return renderCreate();
+    case 'calendar': return renderCalendar();
+    case 'audit': return renderAudit();
+    case 'analyze': return renderAnalyze();
+    case 'insights': return renderInsights();
+    case 'trending': return renderTrending();
+    case 'saved': return renderSaved();
+    case 'settings': return renderSettings();
+    default: return renderDashboard();
+  }
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(){
+  const ws = WS();
+  const ap = analyzedPosts(ws);
+  const sum = key => ap.reduce((a,p)=>a+(Number(p.performance[key])||0),0);
+  const avgRate = key => ap.length ? (ap.reduce((a,p)=>a+(p.performance.rates[key]||0),0)/ap.length) : 0;
+  const kpis = [
+    {label:'Total Reach', val: sum('reach').toLocaleString()},
+    {label:'Engagement Rate', val: avgRate('engagementRate').toFixed(1)+'%'},
+    {label:'Saves', val: sum('saves').toLocaleString()},
+    {label:'Shares', val: sum('shares').toLocaleString()},
+    {label:'Leads', val: sum('leads').toLocaleString()}
+  ];
+  const insights = generateInsights(ws);
+  const recs = generateRecommendations(ws);
+  const planned = ws.posts.filter(p=>p.status==='Planned').length;
+  const published = ws.posts.filter(p=>p.status==='Published').length;
+  const analyzed = ap.length;
+
+  return `
+  <div class="topbar">
+    <div><h1 class="page-title">Dashboard</h1><p class="page-sub">${escapeHtml(ws.brandName)} · ${escapeHtml(ws.niche)}</p></div>
+    <button class="btn primary" onclick="navigate('plan')">+ New plan</button>
+  </div>
+  <div class="grid cols-5" style="margin-bottom:16px">
+    ${kpis.map(k=>`<div class="card kpi"><div class="faint">${k.label}</div><div class="num">${k.val}</div></div>`).join('')}
+  </div>
+  <div class="grid cols-2" style="margin-bottom:16px;align-items:start">
+    <div class="card">
+      <div class="card-header"><h3>Performance Trend</h3>
+        <div class="tabs" style="border:none;margin:0">
+          ${[7,30,90].map(d=>`<div class="tab ${UI.trendRange===d||(!UI.trendRange&&d===30)?'active':''}" onclick="UI.trendRange=${d};render()">${d}d</div>`).join('')}
+        </div>
+      </div>
+      <canvas id="dashChart" height="180"></canvas>
+      ${!ap.length ? '<p class="empty">No analyzed posts yet — add performance data in Analyze.</p>' : ''}
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>What's Working</h3></div>
+      ${insights ? `
+        <div class="qc-item"><span>Top format</span><b>${escapeHtml(insights.topFormats[0]?.key||'—')}</b></div>
+        <div class="qc-item"><span>Top pillar</span><b>${escapeHtml(insights.topPillars[0]?.key||'—')}</b></div>
+        <div class="qc-item"><span>Top hook style</span><b>${escapeHtml(insights.topHooks[0]?.key||'—')}</b></div>
+        <div class="qc-item"><span>Best posting day</span><b>${escapeHtml(insights.topDays[0]?.key||'—')}</b></div>
+        <p class="faint" style="margin-top:8px">Based on your content history.</p>
+      ` : `<p class="empty">Analyze a few posts to unlock insights.</p>`}
+    </div>
+  </div>
+  <div class="grid cols-2" style="margin-bottom:16px;align-items:start">
+    <div class="card">
+      <div class="card-header"><h3>What to Post Next</h3><button class="btn sm" onclick="navigate('insights')">See all</button></div>
+      ${recs.length ? recs.slice(0,3).map(r=>`
+        <div class="qc-item" style="flex-direction:column;align-items:flex-start;gap:3px">
+          <span class="pill accent">${r.pillar}</span>
+          <span>${escapeHtml(r.hook)}</span>
+        </div>`).join('') : '<p class="empty">Set up your topic bank in Strategy first.</p>'}
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Content Loop Status (this month)</h3></div>
+      <div class="qc-item"><span>Planned</span><b>${planned}</b></div>
+      <div class="qc-item"><span>Published</span><b>${published}</b></div>
+      <div class="qc-item"><span>Analyzed</span><b>${analyzed}</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>The Loop</h3></div>
+    <div class="flowbar">
+      ${['Plan','Create','Publish','Measure','Learn','Improve'].map((s,i,arr)=>`
+        <div class="step"><div class="circ">${i+1}</div><div>${s}</div></div>
+        ${i<arr.length-1?'<div class="arrow">→</div>':''}
+      `).join('')}
+    </div>
+  </div>`;
+}
+function mountDashboardChart(){
+  const canvas = document.getElementById('dashChart');
+  if(!canvas || typeof Chart === 'undefined') return;
+  const ws = WS();
+  const range = UI.trendRange || 30;
+  const cutoff = Date.now() - range*86400000;
+  const ap = analyzedPosts(ws).filter(p=>new Date(p.date+'T00:00:00').getTime()>=cutoff).sort((a,b)=>a.date.localeCompare(b.date));
+  const labels = ap.map(p=>fmtDate(p.date));
+  const reach = ap.map(p=>p.performance.reach);
+  const engagement = ap.map(p=>Math.round(p.performance.rates.engagementRate*10)/10);
+  if(UI.chart){ UI.chart.destroy(); }
+  UI.chart = new Chart(canvas.getContext('2d'), {
+    type:'line',
+    data:{ labels, datasets:[
+      {label:'Reach', data:reach, borderColor:'#8a5cf6', backgroundColor:'rgba(138,92,246,.12)', tension:.35, fill:true, yAxisID:'y'},
+      {label:'Engagement %', data:engagement, borderColor:'#1f9d5a', tension:.35, yAxisID:'y1'}
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      scales:{ y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}} } }
+  });
+}
+
+/* ---------- STRATEGY ---------- */
+function renderStrategy(){
+  const ws = WS();
+  const total = Object.values(ws.pillars).reduce((a,b)=>a+Number(b),0);
+  return `
+  <div class="topbar"><div><h1 class="page-title">Strategy</h1><p class="page-sub">The foundation every generated post is grounded in.</p></div></div>
+  <form id="strategyForm" class="grid cols-2" style="align-items:start">
+    <div class="card">
+      <h3>Business / Brand</h3>
+      <div class="field"><label>Brand name</label><input name="brandName" value="${escapeHtml(ws.brandName)}"></div>
+      <div class="row">
+        <div class="field"><label>Niche</label><input name="niche" value="${escapeHtml(ws.niche)}"></div>
+        <div class="field"><label>Industry</label><input name="industry" value="${escapeHtml(ws.industry)}"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Market</label><input name="market" value="${escapeHtml(ws.market)}"></div>
+        <div class="field"><label>Website</label><input name="website" value="${escapeHtml(ws.website)}"></div>
+      </div>
+      <div class="field"><label>Instagram handle</label><input name="igHandle" value="${escapeHtml(ws.igHandle)}"></div>
+      <hr class="hair">
+      <h3>Business Goal &amp; Offer</h3>
+      <div class="field"><label>Primary goal</label>
+        <select name="goal">${['Leads','Sales','Awareness','Engagement'].map(g=>`<option ${ws.goal===g?'selected':''}>${g}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Offer</label><input name="offer" value="${escapeHtml(ws.offer)}"></div>
+      <div class="field"><label>Offer CTA</label><input name="offerCTA" value="${escapeHtml(ws.offerCTA)}"></div>
+    </div>
+    <div class="card">
+      <h3>Target Audience</h3>
+      <div class="row">
+        <div class="field"><label>Age range</label><input name="ageRange" value="${escapeHtml(ws.audience.ageRange)}"></div>
+        <div class="field"><label>Location</label><input name="location" value="${escapeHtml(ws.audience.location)}"></div>
+      </div>
+      <div class="field"><label>Occupation / description</label><input name="occupation" value="${escapeHtml(ws.audience.occupation)}"></div>
+      <div class="field"><label>Problems (one per line)</label><textarea name="problems">${escapeHtml((ws.audience.problems||[]).join('\n'))}</textarea></div>
+      <div class="field"><label>Desires (one per line)</label><textarea name="desires">${escapeHtml((ws.audience.desires||[]).join('\n'))}</textarea></div>
+      <div class="field"><label>Objections (one per line)</label><textarea name="objections">${escapeHtml((ws.audience.objections||[]).join('\n'))}</textarea></div>
+      <div class="field"><label>Questions (one per line)</label><textarea name="questions">${escapeHtml((ws.audience.questions||[]).join('\n'))}</textarea></div>
+    </div>
+    <div class="card">
+      <h3>Brand Voice</h3>
+      <div class="field"><label>Tone</label>
+        <div>${['Friendly','Direct','Playful','Professional','Bold','Encouraging','Luxury','Educational'].map(t=>`<span class="chip ${ (ws.voice.tones||[]).includes(t)?'on':''}" data-tone="${t}" onclick="toggleTone(this,'${t}')">${t}</span>`).join(' ')}</div>
+      </div>
+      <div class="field"><label>Voice description</label><textarea name="voiceDescription">${escapeHtml(ws.voice.description)}</textarea></div>
+    </div>
+    <div class="card">
+      <h3>Content Pillars <span class="faint">(must total 100%)</span></h3>
+      ${PILLARS.map(p=>`
+        <div class="field"><label>${p} — <span id="pv-${p}">${ws.pillars[p]}</span>%</label>
+          <input type="range" min="0" max="100" name="pillar_${p}" value="${ws.pillars[p]}" oninput="document.getElementById('pv-${p}').textContent=this.value;updatePillarTotal()">
+        </div>`).join('')}
+      <div class="faint" id="pillarTotal">Total: ${total}%</div>
+    </div>
+  </form>
+  <div style="margin-top:16px;display:flex;gap:10px">
+    <button class="btn primary" onclick="saveStrategy()">Save strategy</button>
+    <button class="btn" id="regenBtn" onclick="regenerateTopicBank(this)">↻ Regenerate topic bank</button>
+    <span class="ai-note">AI upgrade needs to be running inside Claude.ai to work — otherwise the offline template bank is used automatically.</span>
+  </div>`;
+}
+function toggleTone(el, tone){ el.classList.toggle('on'); }
+function updatePillarTotal(){
+  const total = PILLARS.reduce((a,p)=>a+Number(document.querySelector(`[name="pillar_${p}"]`).value),0);
+  const elm = document.getElementById('pillarTotal');
+  elm.textContent = `Total: ${total}%`;
+  elm.style.color = total===100 ? 'var(--success)' : 'var(--danger)';
+}
+function saveStrategy(){
+  const ws = WS();
+  const f = document.getElementById('strategyForm');
+  const fd = new FormData(f);
+  const total = PILLARS.reduce((a,p)=>a+Number(fd.get('pillar_'+p)),0);
+  if(total !== 100){ showToast('Pillar percentages must total 100% (currently '+total+'%)', 'error'); return; }
+  const nicheChanged = cleanPhrase(fd.get('niche')) !== cleanPhrase(ws.niche) || cleanPhrase(fd.get('industry')) !== cleanPhrase(ws.industry) || cleanPhrase(fd.get('market')) !== cleanPhrase(ws.market);
+  ws.brandName = cleanPhrase(fd.get('brandName'));
+  ws.niche = cleanPhrase(fd.get('niche'));
+  ws.industry = cleanPhrase(fd.get('industry'));
+  ws.market = cleanPhrase(fd.get('market'));
+  ws.website = cleanPhrase(fd.get('website'));
+  ws.igHandle = cleanPhrase(fd.get('igHandle'));
+  ws.goal = fd.get('goal');
+  ws.offer = cleanPhrase(fd.get('offer'));
+  ws.offerCTA = cleanPhrase(fd.get('offerCTA'));
+  ws.audience.ageRange = cleanPhrase(fd.get('ageRange'));
+  ws.audience.location = cleanPhrase(fd.get('location'));
+  ws.audience.occupation = cleanPhrase(fd.get('occupation'));
+  ['problems','desires','objections','questions'].forEach(k=>{
+    ws.audience[k] = (fd.get(k)||'').split('\n').map(cleanPhrase).filter(Boolean);
+  });
+  ws.voice.tones = Array.from(document.querySelectorAll('.chip.on')).map(c=>c.dataset.tone);
+  ws.voice.description = cleanPhrase(fd.get('voiceDescription'));
+  PILLARS.forEach(p => ws.pillars[p] = Number(fd.get('pillar_'+p)));
+  saveState();
+  showToast('Strategy saved.', 'success');
+  if(nicheChanged){
+    showToast('Niche/industry/market changed — regenerating your topic bank automatically…');
+    regenerateTopicBank(null, true);
+  }
+}
+async function regenerateTopicBank(btn, silent){
+  const ws = WS();
+  let restoreLabel;
+  if(btn){ restoreLabel = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Regenerating…'; }
+  try{
+    await ensureTopicBank(ws, { force:true });
+    if(!silent) showToast('Topic bank regenerated.', 'success');
+    else showToast('Topic bank regenerated automatically.', 'success');
+  }catch(e){
+    console.error(e);
+    showToast('Could not regenerate topic bank — kept your existing one.', 'error');
+  }finally{
+    if(btn){ btn.disabled=false; btn.innerHTML = restoreLabel; }
+    render();
+  }
+}
+
+/* ---------- PLAN ---------- */
+function renderPlan(){
+  const ws = WS();
+  return `
+  <div class="topbar"><div><h1 class="page-title">Plan</h1><p class="page-sub">Generate a full content calendar from your strategy and topic bank.</p></div></div>
+  <div class="grid cols-2" style="align-items:start">
+    <div class="card">
+      <h3>Plan settings</h3>
+      <form id="planForm">
+        <div class="row">
+          <div class="field"><label>Duration</label><select name="duration">${[7,14,30,60,90].map(d=>`<option value="${d}" ${d===30?'selected':''}>${d} days</option>`).join('')}</select></div>
+          <div class="field"><label>Frequency / week</label><select name="frequency">${[3,5,7].map(f=>`<option value="${f}" ${f===5?'selected':''}>${f}x</option>`).join('')}</select></div>
+        </div>
+        <div class="field"><label>Objective</label><select name="objective">${['Leads','Sales','Awareness','Engagement'].map(g=>`<option ${ws.goal===g?'selected':''}>${g}</option>`).join('')}</select></div>
+        <div class="field"><label>Formats</label>
+          <div>${FORMATS.map(f=>`<span class="chip on" data-fmt="${f}" onclick="this.classList.toggle('on')">${f}</span>`).join(' ')}</div>
+        </div>
+        <div class="field"><label>Offer to weave in</label><input name="offer" value="${escapeHtml(ws.offer)}"></div>
+        <div class="field"><label>Notes</label><textarea name="notes" placeholder="Anything special this cycle — launches, events, seasonal angle…"></textarea></div>
+      </form>
+      <button class="btn primary" onclick="previewPlan()">Generate calendar preview</button>
+    </div>
+    <div class="card">
+      <h3>Quality check</h3>
+      ${UI.planPreview ? renderPlanQualityCheck(UI.planPreview) : '<p class="empty">Generate a preview to see format, hook, and pillar balance.</p>'}
+      ${UI.planPreview ? `<button class="btn primary" style="margin-top:12px" onclick="commitPlan()">Add ${UI.planPreview.length} posts to calendar</button>` : ''}
+    </div>
+  </div>
+  ${UI.planPreview ? `<div class="card" style="margin-top:16px">
+    <h3>Preview</h3>
+    <table class="responsive"><thead><tr><th>Date</th><th>Pillar</th><th>Format</th><th>Hook</th><th>CTA</th></tr></thead>
+    <tbody>${UI.planPreview.map(p=>`<tr><td>${fmtDate(p.date)}</td><td><span class="pill accent">${p.pillar}</span></td><td>${p.format}</td><td>${escapeHtml(shortenPhrase(p.hook,14))}</td><td>${p.ctaType}</td></tr>`).join('')}</tbody></table>
+  </div>` : ''}`;
+}
+function renderPlanQualityCheck(posts){
+  const qc = planQualityCheck(posts);
+  const fmtLine = Object.entries(qc.formatCounts).map(([k,v])=>`${k}: ${v}`).join(' · ');
+  const hookLine = Object.entries(qc.hookCounts).map(([k,v])=>`${k}: ${v}`).join(' · ');
+  const pillarRows = PILLARS.map(p=>{
+    const c = qc.pillarCounts[p]||0;
+    const wpct = Math.round(c/qc.total*100);
+    return `<div class="qc-item"><span>${p}</span><b>${c} (${wpct}%)</b></div>`;
+  }).join('');
+  return `
+    <div class="qc-item"><span>Total posts</span><b>${qc.total}</b></div>
+    <div class="qc-item"><span>Format variety</span><span class="faint" style="text-align:right;max-width:60%">${fmtLine}</span></div>
+    <div class="qc-item"><span>Hook variety</span><span class="faint" style="text-align:right;max-width:60%">${hookLine}</span></div>
+    <hr class="hair">
+    <div class="faint" style="margin-bottom:4px">Pillar balance</div>
+    ${pillarRows}
+  `;
+}
+async function previewPlan(){
+  const ws = WS();
+  try{
+    await ensureTopicBank(ws);
+  }catch(e){ console.error(e); }
+  const f = document.getElementById('planForm');
+  const fd = new FormData(f);
+  const formats = Array.from(document.querySelectorAll('[data-fmt].on')).map(c=>c.dataset.fmt);
+  const opts = { duration:Number(fd.get('duration')), frequency:Number(fd.get('frequency')), objective:fd.get('objective'), formats, offer:fd.get('offer'), notes:fd.get('notes') };
+  try{
+    UI.planPreview = generateContentPlan(ws, opts);
+    UI.planPreview.forEach(p=>p.qualityScore = scoreContent(ws,p));
+    render();
+  }catch(e){
+    console.error(e);
+    showToast('Could not generate a plan preview — please try again.', 'error');
+  }
+}
+function commitPlan(){
+  if(!UI.planPreview) return;
+  const ws = WS();
+  ws.posts = ws.posts.concat(UI.planPreview);
+  saveState();
+  showToast(`${UI.planPreview.length} posts added to your calendar.`, 'success');
+  UI.planPreview = null;
+  navigate('calendar');
+}
+
+/* ---------- CREATE ---------- */
+function renderCreate(){
+  const ws = WS();
+  const tab = UI.createTab || 'hook';
+  return `
+  <div class="topbar"><div><h1 class="page-title">Create</h1><p class="page-sub">Instant, offline drafts — with an optional live AI upgrade.</p></div></div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><h3>Quick Generate</h3><span class="ai-note">Needs to be running inside Claude.ai to work — bypasses your saved workspace entirely.</span></div>
+    <div class="row">
+      <div class="field"><label>Business / niche</label><input id="qgNiche" placeholder="e.g. boutique dog grooming studio"></div>
+      <div class="field"><label>Platform</label><select id="qgPlatform">${Object.keys(PLATFORMS).map(p=>`<option>${p}</option>`).join('')}</select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Content type</label><select id="qgType">${['Idea','Hook','Caption','Script'].map(t=>`<option>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>Extra context (optional)</label><input id="qgContext" placeholder="anything specific to include"></div>
+    </div>
+    <button class="btn primary" id="qgBtn" onclick="runQuickGenerate(this)">✨ Generate with AI</button>
+    <div id="qgResult" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      ${['hook','script','caption','cta','hashtags'].map(t=>`<div class="tab ${tab===t?'active':''}" onclick="UI.createTab='${t}';render()">${t[0].toUpperCase()+t.slice(1)}</div>`).join('')}
+    </div>
+    ${renderCreateTab(tab, ws)}
+  </div>`;
+}
+function renderCreateTab(tab, ws){
+  const topicInputId = 'createTopicInput';
+  const box = (content) => `<div id="createResultBox">${content}</div>`;
+  const topicField = `<div class="field"><label>Topic (or pick from your topic bank)</label>
+    <input id="${topicInputId}" list="topicList" placeholder="type or choose a topic" value="${UI.lastTopic?escapeHtml(UI.lastTopic):''}">
+    <datalist id="topicList">${(ws.topicBank||[]).map(t=>`<option value="${escapeHtml(t.topic)}">`).join('')}</datalist>
+  </div>`;
+  if(tab==='hook'){
+    return `${topicField}
+    <div class="field"><label>Hook type</label><select id="hookTypeSel">${HOOK_TYPES.map(h=>`<option>${h}</option>`).join('')}</select></div>
+    <button class="btn" onclick="genHookInstant()">Generate instantly</button>
+    <button class="btn primary" onclick="genHookAI(this)">✨ Generate with AI</button>
+    ${box('')}`;
+  }
+  if(tab==='script'){
+    return `${topicField}
+    <div class="field"><label>Format</label><select id="scriptFormatSel">${FORMATS.map(f=>`<option>${f}</option>`).join('')}</select></div>
+    <button class="btn" onclick="genScriptInstant()">Generate instantly</button>
+    <button class="btn primary" onclick="genScriptAI(this)">✨ Generate with AI</button>
+    ${box('')}`;
+  }
+  if(tab==='caption'){
+    return `${topicField}
+    <div class="field"><label>CTA type</label><select id="ctaTypeSel">${CTA_TYPES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <button class="btn" onclick="genCaptionInstant()">Generate instantly</button>
+    <button class="btn primary" onclick="genCaptionAI(this)">✨ Generate with AI</button>
+    ${box('')}`;
+  }
+  if(tab==='cta'){
+    return `<div class="field"><label>CTA type</label><select id="ctaOnlySel">${CTA_TYPES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <button class="btn" onclick="genCtaInstant()">Generate instantly</button>
+    ${box('')}`;
+  }
+  if(tab==='hashtags'){
+    return `<button class="btn" onclick="genHashtagsInstant()">Generate hashtag set</button>${box('')}`;
+  }
+  return '';
+}
+function currentTopic(){ const el = document.getElementById('createTopicInput'); return el ? el.value : ''; }
+function showCreateResult(html){ const box = document.getElementById('createResultBox'); if(box) box.innerHTML = `<div class="card" style="background:var(--surface-2);margin-top:12px;white-space:pre-wrap">${html}</div>`; }
+function genHookInstant(){
+  const ws = WS(); const topic = currentTopic() || 'your topic';
+  const type = document.getElementById('hookTypeSel').value;
+  UI.lastTopic = topic;
+  showCreateResult(escapeHtml(hookForTopic(topic, type)));
+}
+async function genHookAI(btn){
+  const ws = WS(); const topic = currentTopic() || 'your topic';
+  const type = document.getElementById('hookTypeSel').value;
+  await withAIButton(btn, async () => {
+    const { text } = await callClaude([{role:'user', content:`Write one ${type} style social hook (max 18 words) for a "${cleanPhrase(ws.niche)}" business, topic: "${topic}". Brand voice: ${JSON.stringify(ws.voice)}. Return only the hook text, no quotes.`}]);
+    showCreateResult(escapeHtml(cleanPhrase(text)));
+  });
+}
+function genScriptInstant(){
+  const ws = WS(); const topic = currentTopic() || 'your topic';
+  const format = document.getElementById('scriptFormatSel').value;
+  showCreateResult(escapeHtml(scriptForTopic(ws, topic, format)));
+}
+async function genScriptAI(btn){
+  const ws = WS(); const topic = currentTopic() || 'your topic';
+  const format = document.getElementById('scriptFormatSel').value;
+  await withAIButton(btn, async () => {
+    const { text } = await callClaude([{role:'user', content:`Write a short ${format} script (5 beats max) for a "${cleanPhrase(ws.niche)}" business about: "${topic}". Voice: ${JSON.stringify(ws.voice)}. Plain text, no markdown.`}]);
+    showCreateResult(escapeHtml(cleanPhrase(text)));
+  });
+}
+function genCaptionInstant(){
+  const ws = WS(); const topic = currentTopic() || 'your topic';
+  const ctaType = document.getElementById('ctaTypeSel').value;
+  const hook = hookForTopic(topic, 'Question');
+  showCreateResult(escapeHtml(captionForTopic(ws, topic, hook, ctaType)));
+}
+async function genCaptionAI(btn){
+  const ws = WS(); const topic = currentTopic() || 'your topic';
+  const ctaType = document.getElementById('ctaTypeSel').value;
+  await withAIButton(btn, async () => {
+    const { text } = await callClaude([{role:'user', content:`Write an Instagram caption (under 150 words) for a "${cleanPhrase(ws.niche)}" business about "${topic}". End with a CTA styled as "${ctaType}". Voice: ${JSON.stringify(ws.voice)}. No hashtags, no emoji stacking, no banned buzzwords like unlock/transform/journey/game-changing/elevate.`}]);
+    showCreateResult(escapeHtml(cleanPhrase(text)));
+  });
+}
+function genCtaInstant(){
+  const ws = WS(); const type = document.getElementById('ctaOnlySel').value;
+  showCreateResult(escapeHtml(ctaFromType(ws, type)));
+}
+function genHashtagsInstant(){
+  const ws = WS();
+  showCreateResult(hashtagsForWorkspace(ws, 15).join('  '));
+}
+async function withAIButton(btn, fn){
+  const restore = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Generating…';
+  try{ await fn(); }
+  catch(e){
+    console.error(e);
+    showToast('AI generation failed — this feature needs to run inside Claude.ai. Showing offline result instead where possible.', 'error');
+  } finally { btn.disabled = false; btn.innerHTML = restore; }
+}
+async function runQuickGenerate(btn){
+  const niche = cleanPhrase(document.getElementById('qgNiche').value) || 'a small business';
+  const platform = document.getElementById('qgPlatform').value;
+  const type = document.getElementById('qgType').value;
+  const context = cleanPhrase(document.getElementById('qgContext').value);
+  const conv = PLATFORMS[platform];
+  const restore = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Generating…';
+  try{
+    const { text } = await callClaude([{role:'user', content:`Write a ${type.toLowerCase()} for a ${platform} post. Business/niche: "${niche}". ${context?('Extra context: '+context+'. '):''}Platform conventions: ${conv.tone}, formats like ${conv.formats.join('/')}, keep under ${Math.min(conv.maxCaption,600)} characters. Return only the content, no preamble.`}]);
+    document.getElementById('qgResult').innerHTML = `<div class="card" style="background:var(--surface-2);white-space:pre-wrap">${escapeHtml(cleanPhrase(text))}</div>`;
+  }catch(e){
+    console.error(e);
+    document.getElementById('qgResult').innerHTML = `<p class="faint" style="color:var(--danger)">Couldn't reach live AI. This panel needs to be running inside Claude.ai to work — try again there.</p>`;
+    showToast('Quick Generate needs Claude.ai to run.', 'error');
+  }finally{
+    btn.disabled = false; btn.innerHTML = '✨ Generate with AI';
+  }
+}
+
+/* ---------- CALENDAR ---------- */
+function renderCalendar(){
+  const ws = WS();
+  const filter = UI.calendarFilter || {};
+  let posts = ws.posts.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  if(filter.format) posts = posts.filter(p=>p.format===filter.format);
+  if(filter.pillar) posts = posts.filter(p=>p.pillar===filter.pillar);
+  if(filter.status) posts = posts.filter(p=>p.status===filter.status);
+  if(filter.q) posts = posts.filter(p=>p.topic.toLowerCase().includes(filter.q.toLowerCase()));
+  return `
+  <div class="topbar"><div><h1 class="page-title">Calendar</h1><p class="page-sub">${ws.posts.length} posts total</p></div>
+    <div style="display:flex;gap:8px"><button class="btn" onclick="exportCSV(WS())">Export CSV</button><button class="btn primary" onclick="navigate('plan')">+ New plan</button></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row">
+      <div class="field"><label>Search</label><input value="${escapeHtml(filter.q||'')}" oninput="UI.calendarFilter.q=this.value;render()" placeholder="search topic…"></div>
+      <div class="field"><label>Format</label><select onchange="UI.calendarFilter.format=this.value;render()"><option value="">All</option>${FORMATS.map(f=>`<option ${filter.format===f?'selected':''}>${f}</option>`).join('')}</select></div>
+      <div class="field"><label>Pillar</label><select onchange="UI.calendarFilter.pillar=this.value;render()"><option value="">All</option>${PILLARS.map(p=>`<option ${filter.pillar===p?'selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="field"><label>Status</label><select onchange="UI.calendarFilter.status=this.value;render()"><option value="">All</option>${['Idea','Planned','Ready','Published','Analyzed'].map(s=>`<option ${filter.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    </div>
+  </div>
+  <div class="card">
+    ${posts.length ? `<table class="responsive"><thead><tr><th>Date</th><th>Pillar</th><th>Format</th><th>Topic</th><th>Status</th><th>Score</th></tr></thead>
+    <tbody>${posts.map(p=>`
+      <tr class="clickable" onclick="openModal('postDetail','${p.id}')">
+        <td>${fmtDate(p.date)}</td>
+        <td><span class="pill accent">${p.pillar}</span></td>
+        <td>${p.format}</td>
+        <td>${escapeHtml(shortenPhrase(p.topic,12))}</td>
+        <td><span class="pill ${p.status==='Analyzed'?'success':p.status==='Published'?'accent':''}">${p.status}</span></td>
+        <td>${p.performance ? p.performance.flag+' '+p.performance.score : (p.qualityScore? p.qualityScore.total : '—')}</td>
+      </tr>`).join('')}</tbody></table>` : '<p class="empty">No posts match. Generate a plan to fill your calendar.</p>'}
+  </div>`;
+}
+
+/* ---------- POST DETAIL MODAL CONTENT ---------- */
+function renderPostDetail(postId){
+  const ws = WS();
+  const p = ws.posts.find(x=>x.id===postId);
+  if(!p) return '<p>Post not found.</p>';
+  const qc = p.qualityScore || scoreContent(ws, p);
+  const perf = p.performance;
+  return `
+  <span class="modal-close" onclick="closeModal()">&times;</span>
+  <h2 style="margin-top:0">${escapeHtml(shortenPhrase(p.topic,16))}</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <span class="pill accent">${p.pillar}</span><span class="pill">${p.format}</span><span class="pill">${fmtDate(p.date)}</span>
+    <span class="pill ${p.status==='Analyzed'?'success':''}">${p.status}</span>
+  </div>
+  <div class="grid cols-2">
+    <div>
+      <h3>Strategy rationale</h3>
+      <p class="muted">This post reinforces the <b>${p.pillar}</b> pillar for ${escapeHtml(ws.audience.occupation||'your audience')}, using a <b>${p.hookType}</b> hook to stand out and a <b>${p.ctaType}</b> CTA aligned to your ${ws.goal} goal.</p>
+      <h3>Audience insight</h3>
+      <p class="muted">${escapeHtml((ws.audience.problems||[])[0] || 'Addresses a core audience problem.')}</p>
+      <h3>Hook</h3><p>${escapeHtml(p.hook)}</p>
+      <h3>Script / Shot list</h3><pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(p.script)}</pre>
+      <h3>Caption</h3><pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(p.caption)}</pre>
+      <h3>CTA</h3><p>${escapeHtml(p.cta)}</p>
+      <h3>Hashtags</h3><p class="faint">${(p.hashtags||[]).join('  ')}</p>
+    </div>
+    <div>
+      <h3>Quality score</h3>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div class="score-ring" style="background:var(--accent-soft);color:var(--accent)">${qc.total}</div>
+        <div class="faint">out of 100</div>
+      </div>
+      ${Object.entries(qc.breakdown).map(([k,v])=>`<div class="qc-item"><span>${k.replace(/([A-Z])/g,' $1')}</span><b>${v}</b></div>`).join('')}
+      <hr class="hair">
+      <h3>Status</h3>
+      <select onchange="updatePostStatus('${p.id}', this.value)">
+        ${['Idea','Planned','Ready','Published','Analyzed'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      ${perf ? `
+      <hr class="hair">
+      <h3>Performance ${perf.flag}</h3>
+      <div class="qc-item"><span>Reach</span><b>${perf.reach.toLocaleString()}</b></div>
+      <div class="qc-item"><span>Engagement rate</span><b>${perf.rates.engagementRate.toFixed(1)}%</b></div>
+      <div class="qc-item"><span>Save rate</span><b>${perf.rates.saveRate.toFixed(1)}%</b></div>
+      <div class="qc-item"><span>Composite score</span><b>${perf.score}</b></div>
+      <div class="card" style="background:var(--surface-2);margin-top:10px">
+        <b>Why it worked</b>
+        <p class="muted" style="margin:6px 0 4px">${perf.score>=70 ? `Strong ${p.hookType.toLowerCase()} hook + ${p.pillar} pillar resonated — reach and save rate both above your average.` : `Reach was limited for this post — consider a stronger hook or a higher-performing pillar next time.`}</p>
+        <p class="faint">Repeatable pattern: ${p.hookType} hook on ${p.format} for the ${p.pillar} pillar.</p>
+      </div>` : `<p class="faint" style="margin-top:10px">Not analyzed yet — add performance data in Analyze.</p>`}
+      <button class="btn sm" style="margin-top:12px" onclick="saveToFolder('${p.id}')">Save to folder</button>
+    </div>
+  </div>`;
+}
+function updatePostStatus(postId, status){
+  const ws = WS(); const p = ws.posts.find(x=>x.id===postId);
+  if(!p) return; p.status = status; p.boardStatus = status; saveState(); render();
+}
+function saveToFolder(postId){ UI.modal = { type:'saveToFolder', postId }; render(); }
+
+/* ---------- IG AUDIT ---------- */
+function renderAudit(){
+  return `
+  <div class="topbar"><div><h1 class="page-title">IG Audit</h1><p class="page-sub">Upload screenshots — no real Instagram connection exists in this prototype.</p></div></div>
+  <div class="card" style="margin-bottom:16px">
+    <p class="faint">This is not a live Instagram connection. Automatic data fetch would require Meta's Graph API, OAuth, a backend holding a secret key, and Meta App Review — not possible from a single client-side file. Instead, upload 1–4 screenshots (profile page + post/Reel screenshots with visible stats) and Claude will read them directly. <b>Needs to be running inside Claude.ai to work.</b></p>
+  </div>
+  <div class="card">
+    <div class="upload-box" onclick="document.getElementById('auditFileInput').click()">Click to upload up to 4 screenshots (PNG/JPG)</div>
+    <input type="file" id="auditFileInput" accept="image/*" multiple class="hidden" onchange="handleAuditFiles(this.files)">
+    <div class="thumb-row">${UI.auditImages.map((img,i)=>`<img src="${img.dataUrl}" title="image ${i+1}">`).join('')}</div>
+    ${UI.auditImages.length ? `<button class="btn primary" style="margin-top:12px" id="auditBtn" onclick="runIGAudit(this)">Run audit</button><button class="btn ghost sm" onclick="UI.auditImages=[];UI.auditResult=null;render()">Clear</button>` : ''}
+  </div>
+  ${UI.auditError ? `<div class="card" style="margin-top:16px;border-color:var(--danger)"><p style="color:var(--danger)">${escapeHtml(UI.auditError)}</p><button class="btn sm" onclick="UI.auditError=null;render()">Dismiss</button></div>` : ''}
+  ${UI.auditResult ? renderAuditResult(UI.auditResult) : ''}
+  `;
+}
+function handleAuditFiles(files){
+  const arr = Array.from(files).slice(0,4);
+  UI.auditImages = [];
+  let remaining = arr.length;
+  arr.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      UI.auditImages.push({ dataUrl: e.target.result, mediaType: file.type });
+      remaining--;
+      if(remaining<=0) render();
+    };
+    reader.onerror = () => { showToast('Could not read one of the images.', 'error'); remaining--; if(remaining<=0) render(); };
+    reader.readAsDataURL(file);
+  });
+}
+async function runIGAudit(btn){
+  const restore = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Analyzing…';
+  UI.auditError = null;
+  try{
+    const content = [
+      { type:'text', text: `You are an Instagram growth auditor. I will show you screenshots of a profile and/or posts. Return ONLY JSON with this shape: {"profileIssues":["..."],"postReads":[{"observation":"...","stat":"..."}],"bestFormat":"...","recommendations":["..."]}. Keep it compact.` }
+    ];
+    UI.auditImages.forEach(img => {
+      const base64 = img.dataUrl.split(',')[1];
+      content.push({ type:'image', source: { type:'base64', media_type: img.mediaType || 'image/png', data: base64 } });
+    });
+    const { text } = await callClaude([{ role:'user', content }]);
+    UI.auditResult = extractJson(text);
+    showToast('Audit complete.', 'success');
+  }catch(e){
+    console.error(e);
+    UI.auditError = 'Audit failed — this feature needs to be running inside Claude.ai. Please retry there.';
+  }finally{
+    btn.disabled = false; btn.innerHTML = 'Run audit';
+    render();
+  }
+}
+function renderAuditResult(r){
+  return `<div class="card" style="margin-top:16px">
+    <h3>Profile issues</h3>
+    <ul class="checklist">${(r.profileIssues||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('') || '<li class="faint">None flagged.</li>'}</ul>
+    <h3>Post reads</h3>
+    <ul class="checklist">${(r.postReads||[]).map(x=>`<li><b>${escapeHtml(x.stat||'')}</b> — ${escapeHtml(x.observation||'')}</li>`).join('') || '<li class="faint">None.</li>'}</ul>
+    <h3>Best format spotted</h3><p>${escapeHtml(r.bestFormat||'—')}</p>
+    <h3>Recommendations</h3>
+    <ul class="checklist">${(r.recommendations||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('') || '<li class="faint">None.</li>'}</ul>
+  </div>`;
+}
+
+/* ---------- ANALYZE ---------- */
+function renderAnalyze(){
+  const ws = WS();
+  const unanalyzed = ws.posts.filter(p=>!p.performance);
+  const selected = UI.analyzePostId ? ws.posts.find(p=>p.id===UI.analyzePostId) : unanalyzed[0];
+  return `
+  <div class="topbar"><div><h1 class="page-title">Analyze</h1><p class="page-sub">Log performance manually — no auto-fetch, honestly labeled.</p></div></div>
+  <div class="grid cols-2" style="align-items:start">
+    <div class="card">
+      <h3>Select a post</h3>
+      <select onchange="UI.analyzePostId=this.value;render()">
+        ${ws.posts.map(p=>`<option value="${p.id}" ${selected&&selected.id===p.id?'selected':''}>${p.performance?'✓ ':''}${escapeHtml(shortenPhrase(p.topic,10))} — ${fmtDate(p.date)}</option>`).join('')}
+      </select>
+      ${selected ? `
+      <form id="analyzeForm" style="margin-top:14px">
+        ${['reach','views','likes','comments','shares','saves','profileVisits','followers','leads'].map(f=>`
+          <div class="field"><label>${f.replace(/([A-Z])/g,' $1')}</label><input type="number" min="0" name="${f}" value="${selected.performance?selected.performance[f]||0:0}"></div>
+        `).join('')}
+      </form>
+      <button class="btn primary" onclick="submitAnalysis('${selected.id}')">Save performance</button>
+      ` : '<p class="empty">No posts to analyze yet.</p>'}
+    </div>
+    <div class="card">
+      <h3>Result</h3>
+      ${selected && selected.performance ? `
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
+          <div class="score-ring" style="background:var(--accent-soft);color:var(--accent)">${selected.performance.score}</div>
+          <div><div style="font-weight:700">${selected.performance.flag} Composite score</div><div class="faint">Weighted for your "${ws.goal}" goal</div></div>
+        </div>
+        <div class="qc-item"><span>Engagement rate</span><b>${selected.performance.rates.engagementRate.toFixed(1)}%</b></div>
+        <div class="qc-item"><span>Save rate</span><b>${selected.performance.rates.saveRate.toFixed(1)}%</b></div>
+        <div class="qc-item"><span>Share rate</span><b>${selected.performance.rates.shareRate.toFixed(1)}%</b></div>
+        <div class="qc-item"><span>Comment rate</span><b>${selected.performance.rates.commentRate.toFixed(1)}%</b></div>
+        <div class="qc-item"><span>Follower conversion</span><b>${selected.performance.rates.followerConversion.toFixed(2)}%</b></div>
+        <div class="qc-item"><span>Lead conversion</span><b>${selected.performance.rates.leadConversion.toFixed(2)}%</b></div>
+      ` : '<p class="empty">Enter numbers and save to see the breakdown.</p>'}
+    </div>
+  </div>`;
+}
+function submitAnalysis(postId){
+  try{
+    const ws = WS(); const p = ws.posts.find(x=>x.id===postId);
+    const fd = new FormData(document.getElementById('analyzeForm'));
+    const metrics = {};
+    ['reach','views','likes','comments','shares','saves','profileVisits','followers','leads'].forEach(f=>metrics[f]=Number(fd.get(f))||0);
+    analyzePerformance(ws, p, metrics);
+    showToast('Performance saved.', 'success');
+    render();
+  }catch(e){
+    console.error(e);
+    showToast('Could not save performance data.', 'error');
+  }
+}
+
+/* ---------- INSIGHTS ---------- */
+function renderInsights(){
+  const ws = WS();
+  const insights = generateInsights(ws);
+  const recs = generateRecommendations(ws);
+  if(!insights) return `<div class="topbar"><div><h1 class="page-title">Insights</h1></div></div><p class="empty">Analyze at least one post to unlock insights.</p>`;
+  const rankList = (arr) => arr.slice(0,5).map(x=>`<div class="qc-item"><span>${escapeHtml(x.key)}</span><b>${Math.round(x.avg)} avg · ${x.count}x</b></div>`).join('') || '<p class="faint">Not enough data.</p>';
+  return `
+  <div class="topbar"><div><h1 class="page-title">Insights</h1><p class="page-sub">Based on your content history.</p></div></div>
+  <div class="grid cols-2" style="margin-bottom:16px">
+    <div class="card"><h3>Top pillars</h3>${rankList(insights.topPillars)}</div>
+    <div class="card"><h3>Top formats</h3>${rankList(insights.topFormats)}</div>
+    <div class="card"><h3>Top hook types</h3>${rankList(insights.topHooks)}</div>
+    <div class="card"><h3>Best posting days</h3>${rankList(insights.topDays)}</div>
+  </div>
+  <div class="grid cols-2" style="margin-bottom:16px">
+    <div class="card"><h3>Content fatigue</h3>
+      ${insights.fatigue.length ? insights.fatigue.map(f=>`<div class="qc-item"><span>${escapeHtml(shortenPhrase(f.topic,10))}</span><b>${f.count}x in 21 days</b></div>`).join('')+'<p class="faint" style="margin-top:8px">Consider a different pillar for your next post on these.</p>' : '<p class="faint">No repeated topics detected.</p>'}
+    </div>
+    <div class="card"><h3>Content gaps</h3>
+      ${insights.gaps.length ? insights.gaps.map(g=>`<span class="pill warning" style="margin:3px">${g}</span>`).join('') : '<p class="faint">Good pillar coverage — no gaps detected.</p>'}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Your next 5 posts</h3></div>
+    ${recs.map(r=>`<div class="qc-item" style="flex-direction:column;align-items:flex-start;gap:3px"><span class="pill accent">${r.pillar}</span><span>${escapeHtml(r.hook)}</span></div>`).join('')}
+  </div>`;
+}
+
+/* ---------- TRENDING ---------- */
+function renderTrending(){
+  const ws = WS();
+  return `
+  <div class="topbar"><div><h1 class="page-title">Trending</h1><p class="page-sub">Live, web-aware suggestions for your niche. <span class="ai-note">Needs to be running inside Claude.ai to work.</span></p></div></div>
+  <div class="card" style="margin-bottom:16px">
+    <button class="btn primary" id="trendBtn" onclick="runTrendingSearch(this)">Find what's trending in "${escapeHtml(ws.niche)||'your niche'}"</button>
+  </div>
+  ${UI.trendError ? `<div class="card" style="border-color:var(--danger);margin-bottom:16px"><p style="color:var(--danger)">${escapeHtml(UI.trendError)}</p><button class="btn sm" onclick="runTrendingSearch(document.getElementById('trendBtn'))">Retry</button></div>` : ''}
+  ${UI.trendResults ? `<div class="grid cols-2">${UI.trendResults.map((r,i)=>`
+    <div class="card">
+      <div class="pill accent" style="margin-bottom:8px">${escapeHtml(r.format||'Trend')}</div>
+      <h3 style="margin:0 0 6px">${escapeHtml(r.trend||'')}</h3>
+      <p class="muted">${escapeHtml(r.angle||'')}</p>
+      <button class="btn sm" onclick="addTrendToPlan(${i})">Add to plan</button>
+    </div>`).join('')}</div>` : ''}`;
+}
+async function runTrendingSearch(btn){
+  const ws = WS();
+  const restore = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Searching…';
+  UI.trendError = null;
+  try{
+    const { text } = await callClaude([{ role:'user', content: `Search the web for what's trending right now in the "${cleanPhrase(ws.niche)}" niche (formats, audio, topics). Then return ONLY JSON: an array of 5 objects like {"trend":"...","format":"...","angle":"a specific angle for a business described as: ${cleanPhrase(ws.niche)}, audience: ${audiencePhrase(ws)}"}.` }], {
+      tools: [{ type:'web_search_20250305', name:'web_search' }]
+    });
+    UI.trendResults = extractJson(text);
+    showToast('Trending ideas loaded.', 'success');
+  }catch(e){
+    console.error(e);
+    UI.trendError = 'Could not fetch trends — this needs to be running inside Claude.ai with web search enabled.';
+  }finally{
+    btn.disabled = false; btn.innerHTML = "Find what's trending";
+    render();
+  }
+}
+function addTrendToPlan(i){
+  const ws = WS();
+  const r = UI.trendResults[i];
+  if(!r) return;
+  const hookType = HOOK_TYPES[Math.floor(Math.random()*HOOK_TYPES.length)];
+  const ctaType = CTA_TYPES[0];
+  const topic = cleanPhrase(r.angle || r.trend);
+  const hook = hookForTopic(topic, hookType);
+  const post = {
+    id: uid('post'), date: new Date().toISOString().slice(0,10),
+    pillar: 'Reach', format: r.format && FORMATS.includes(r.format) ? r.format : 'Reel', hookType, ctaType,
+    topic, hook, script: scriptForTopic(ws, topic, 'Reel'), caption: captionForTopic(ws, topic, hook, ctaType),
+    cta: ctaFromType(ws, ctaType), hashtags: hashtagsForWorkspace(ws,10),
+    status:'Idea', boardStatus:'Idea', qualityScore:null, performance:null, notes:'From Trending'
+  };
+  post.qualityScore = scoreContent(ws, post);
+  ws.posts.push(post); saveState();
+  showToast('Added to your calendar as an idea.', 'success');
+}
+
+/* ---------- SAVED / BOARD ---------- */
+const BOARD_COLS = ['Idea','Planned','Ready','Published','Analyzed'];
+function renderSaved(){
+  const ws = WS();
+  return `
+  <div class="topbar"><div><h1 class="page-title">Saved / Content Board</h1><p class="page-sub">Drag cards between stages.</p></div></div>
+  <div class="grid cols-4" style="margin-bottom:20px">
+    ${Object.keys(ws.savedFolders).map(folder=>`
+      <div class="card">
+        <h3 style="margin-top:0">${folder}</h3>
+        ${(ws.savedFolders[folder]||[]).length ? (ws.savedFolders[folder]||[]).map(id=>{
+          const p = ws.posts.find(x=>x.id===id); if(!p) return '';
+          return `<div class="kcard" onclick="openModal('postDetail','${p.id}')">${escapeHtml(shortenPhrase(p.topic,9))}</div>`;
+        }).join('') : '<p class="faint">Empty</p>'}
+      </div>`).join('')}
+  </div>
+  <div class="kanban">
+    ${BOARD_COLS.map(col => `
+      <div class="kanban-col" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event,'${col}')">
+        <h4>${col} (${ws.posts.filter(p=>p.boardStatus===col).length})</h4>
+        ${ws.posts.filter(p=>p.boardStatus===col).map(p=>`
+          <div class="kcard" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${p.id}');this.classList.add('dragging')" ondragend="this.classList.remove('dragging')" onclick="openModal('postDetail','${p.id}')">
+            <div style="font-weight:700;margin-bottom:3px">${escapeHtml(shortenPhrase(p.topic,8))}</div>
+            <span class="pill accent">${p.pillar}</span>
+          </div>`).join('')}
+      </div>`).join('')}
+  </div>`;
+}
+function handleDrop(ev, col){
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('dragover');
+  const id = ev.dataTransfer.getData('text/plain');
+  const ws = WS(); const p = ws.posts.find(x=>x.id===id);
+  if(!p) return;
+  p.boardStatus = col; p.status = col;
+  saveState(); render();
+}
+
+/* ---------- SETTINGS ---------- */
+function renderSettings(){
+  const ws = WS();
+  return `
+  <div class="topbar"><div><h1 class="page-title">Settings</h1></div></div>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>Data</h3>
+      <button class="btn" onclick="exportCSV(WS())">Export CSV</button>
+      <button class="btn" onclick="window.print()">Print</button>
+      <button class="btn danger" onclick="confirmResetDemo()">Reset to demo data</button>
+    </div>
+    <div class="card">
+      <h3>Workspace</h3>
+      <p class="muted">Manage brand/offer/goal fields in <a style="color:var(--accent);cursor:pointer" onclick="navigate('strategy')">Strategy</a>. Editing niche/industry/market there auto-regenerates your topic bank.</p>
+      <button class="btn" onclick="regenerateTopicBank(this)">↻ Regenerate topic bank now</button>
+      <hr class="hair">
+      <h3>Danger zone</h3>
+      <button class="btn danger" onclick="confirmDeleteWorkspace('${ws.id}')">Delete this workspace</button>
+    </div>
+  </div>`;
+}
+function confirmResetDemo(){
+  UI.modal = { type:'confirm', title:'Reset to demo data?', body:'This replaces the demo workspace with fresh sample data. Other workspaces are unaffected.', onConfirm: () => {
+    STATE.workspaces.demo = buildDemoWorkspace();
+    if(STATE.activeWorkspace === 'demo' || true) STATE.activeWorkspace = 'demo';
+    saveState(); closeModal(); navigate('dashboard'); showToast('Demo data reset.', 'success');
+  }};
+  render();
+}
+function confirmDeleteWorkspace(id){
+  if(Object.keys(STATE.workspaces).length <= 1){ showToast("Can't delete the last remaining workspace.", 'error'); return; }
+  UI.modal = { type:'confirm', title:'Delete workspace?', body:'This permanently removes all its posts and data.', onConfirm: () => {
+    delete STATE.workspaces[id];
+    STATE.activeWorkspace = Object.keys(STATE.workspaces)[0];
+    saveState(); closeModal(); navigate('dashboard'); showToast('Workspace deleted.', 'success');
+  }};
+  render();
+}
+
+/* ---------- MODALS ---------- */
+function openModal(type, arg){
+  if(type==='newWorkspace') UI.modal = { type:'newWorkspace' };
+  else if(type==='postDetail') UI.modal = { type:'postDetail', postId: arg };
+  render();
+}
+function closeModal(){ UI.modal = null; render(); }
+function renderModal(){
+  const m = UI.modal;
+  let inner = '';
+  if(m.type==='newWorkspace') inner = renderNewWorkspaceForm();
+  else if(m.type==='postDetail') inner = renderPostDetail(m.postId);
+  else if(m.type==='confirm') inner = renderConfirm(m);
+  else if(m.type==='saveToFolder') inner = renderSaveToFolder(m.postId);
+  return `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal ${m.type==='postDetail'?'wide':''}">${inner}</div></div>`;
+}
+function renderConfirm(m){
+  return `<span class="modal-close" onclick="closeModal()">&times;</span>
+  <h3 style="margin-top:0">${escapeHtml(m.title)}</h3><p class="muted">${escapeHtml(m.body)}</p>
+  <div style="display:flex;gap:10px;margin-top:16px">
+    <button class="btn danger" onclick="(${window.__confirmCallback = m.onConfirm, '__confirmCallback'})()">Confirm</button>
+    <button class="btn" onclick="closeModal()">Cancel</button>
+  </div>`;
+}
+function renderSaveToFolder(postId){
+  const ws = WS();
+  return `<span class="modal-close" onclick="closeModal()">&times;</span>
+  <h3 style="margin-top:0">Save to folder</h3>
+  ${Object.keys(ws.savedFolders).map(f=>`<div class="qc-item"><span>${f}</span><button class="btn sm" onclick="addToFolder('${postId}','${f}')">Add</button></div>`).join('')}`;
+}
+function addToFolder(postId, folder){
+  const ws = WS();
+  if(!ws.savedFolders[folder].includes(postId)) ws.savedFolders[folder].push(postId);
+  saveState(); showToast('Saved to '+folder+'.', 'success'); closeModal();
+}
+function renderNewWorkspaceForm(){
+  return `<span class="modal-close" onclick="closeModal()">&times;</span>
+  <h2 style="margin-top:0">New workspace</h2>
+  <form id="newWsForm">
+    <div class="row">
+      <div class="field"><label>Brand name</label><input name="brandName" required></div>
+      <div class="field"><label>Niche</label><input name="niche" required></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Industry</label><input name="industry"></div>
+      <div class="field"><label>Market</label><input name="market"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Website</label><input name="website"></div>
+      <div class="field"><label>Instagram handle</label><input name="igHandle"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Audience age range</label><input name="ageRange"></div>
+      <div class="field"><label>Audience location</label><input name="location"></div>
+    </div>
+    <div class="field"><label>Audience occupation / description</label><input name="occupation" required></div>
+    <div class="field"><label>Problems (one per line)</label><textarea name="problems"></textarea></div>
+    <div class="field"><label>Desires (one per line)</label><textarea name="desires"></textarea></div>
+    <div class="field"><label>Objections (one per line)</label><textarea name="objections"></textarea></div>
+    <div class="field"><label>Questions (one per line)</label><textarea name="questions"></textarea></div>
+    <div class="field"><label>Primary goal</label><select name="goal">${['Leads','Sales','Awareness','Engagement'].map(g=>`<option>${g}</option>`).join('')}</select></div>
+    <div class="row">
+      <div class="field"><label>Offer</label><input name="offer"></div>
+      <div class="field"><label>Offer CTA</label><input name="offerCTA"></div>
+    </div>
+  </form>
+  <button class="btn primary" id="createWsBtn" onclick="handleCreateWorkspace(this)">Create workspace</button>
+  <span class="ai-note">Topic bank builds instantly offline; AI upgrade applies automatically inside Claude.ai.</span>`;
+}
+async function handleCreateWorkspace(btn){
+  const form = document.getElementById('newWsForm');
+  const fd = new FormData(form);
+  const brandName = cleanPhrase(fd.get('brandName'));
+  const niche = cleanPhrase(fd.get('niche'));
+  const occupation = cleanPhrase(fd.get('occupation'));
+  if(!brandName || !niche || !occupation){ showToast('Brand name, niche, and audience description are required.', 'error'); return; }
+  const restore = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Creating…';
+  try{
+    const ws = newWorkspaceShell({
+      brandName, niche,
+      industry: cleanPhrase(fd.get('industry')),
+      market: cleanPhrase(fd.get('market')),
+      website: cleanPhrase(fd.get('website')),
+      igHandle: cleanPhrase(fd.get('igHandle')),
+      audience: {
+        ageRange: cleanPhrase(fd.get('ageRange')),
+        location: cleanPhrase(fd.get('location')),
+        occupation,
+        problems: (fd.get('problems')||'').split('\n').map(cleanPhrase).filter(Boolean),
+        desires: (fd.get('desires')||'').split('\n').map(cleanPhrase).filter(Boolean),
+        objections: (fd.get('objections')||'').split('\n').map(cleanPhrase).filter(Boolean),
+        questions: (fd.get('questions')||'').split('\n').map(cleanPhrase).filter(Boolean)
+      },
+      goal: fd.get('goal'),
+      offer: cleanPhrase(fd.get('offer')),
+      offerCTA: cleanPhrase(fd.get('offerCTA'))
+    });
+    await ensureTopicBank(ws);
+    STATE.workspaces[ws.id] = ws;
+    STATE.activeWorkspace = ws.id;
+    saveState();
+    closeModal();
+    navigate('dashboard');
+    showToast('Workspace created.', 'success');
+  }catch(e){
+    console.error(e);
+    showToast('Something went wrong creating the workspace — please try again.', 'error');
+    btn.disabled = false; btn.innerHTML = restore;
+  }
+}
+
+/* ============================== INIT ============================== */
+function initApp(){
+  loadState();
+  document.documentElement.setAttribute('data-theme', STATE.theme || 'light');
+  render();
+}
+if(typeof document !== 'undefined' && typeof window !== 'undefined'){
+  document.addEventListener('DOMContentLoaded', initApp);
+}
+
+/* Expose for Node test harness */
+if(typeof module !== 'undefined' && module.exports){
+  module.exports = {
+    cleanPhrase, shortenPhrase, humanizationCheck, genericTemplateTopicBank, ensureTopicBank,
+    generateTopicBankAI, buildInitialState, buildDemoWorkspace, newWorkspaceShell, generateContentPlan,
+    planQualityCheck, scoreContent, computeRates, compositeScore, analyzePerformance, generateInsights,
+    generateRecommendations, detectContentFatigue, detectContentGaps, loadState, saveState, isValidState,
+    hashtagsForWorkspace, WS: () => WS(), getState: () => STATE, setState: (s)=>{STATE=s;}
+  };
+}
+</script>
+</body>
+</html>
