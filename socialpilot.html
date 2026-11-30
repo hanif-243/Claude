@@ -589,17 +589,35 @@ function generateRecommendations(ws){
 }
 
 /* ============================== CSV EXPORT ============================== */
-function exportCSV(ws){
+async function exportCSV(ws){
+  const filename = `${(ws.brandName||'socialpilot').replace(/\s+/g,'_')}_content.csv`;
   const cols = ['date','pillar','format','hookType','topic','hook','ctaType','status','qualityScore','performanceScore'];
   const rows = (ws.posts||[]).map(p => [
     p.date, p.pillar, p.format, p.hookType, p.topic, p.hook, p.ctaType, p.status,
     p.qualityScore ? p.qualityScore.total : '', p.performance ? p.performance.score : ''
   ]);
   const csv = [cols.join(',')].concat(rows.map(r => r.map(v => `"${String(v==null?'':v).replace(/"/g,'""')}"`).join(','))).join('\n');
+
+  if(typeof claude !== 'undefined' && claude.use){
+    // Running inside a Claude.ai Artifact viewer — plain <a download> links are inert there,
+    // so hand the file to the viewer through the downloads capability instead.
+    try{
+      const downloads = await claude.use('downloads');
+      if(!downloads){ showToast('CSV export is not available in this view.', 'error'); return; }
+      await downloads.save({ filename, data: csv });
+      showToast('CSV exported.', 'success');
+    }catch(e){
+      if(e && e.code === 'declined') return;
+      console.error('CSV export failed:', e);
+      showToast('Could not export CSV.', 'error');
+    }
+    return;
+  }
+  // Standalone browser use (outside the Artifact viewer) — a direct blob download works fine here.
   const blob = new Blob([csv], {type:'text/csv'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `${(ws.brandName||'socialpilot').replace(/\s+/g,'_')}_content.csv`;
+  a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
 }
